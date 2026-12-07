@@ -47,6 +47,7 @@ import { classifyFailure } from "@openbot/telemetry";
 import { Deferred, Effect, Exit, Fiber, Option, Schema, Scope, Semaphore } from "effect";
 import { z } from "zod";
 import { advertisedZodShape } from "./agent/advertised-json-schema";
+import { claudeDefaultReasoningEffort, normalizeClaudeEffort } from "./agent/chat-defaults";
 import { BASH_STEER_NOTE, isTurnContextBlock } from "./agent/developer-instructions";
 import { fileChangeTarget } from "./agent/file-change-targets";
 import { backgroundTaskLanguageReminder, USER_LANGUAGE_LINE } from "./agent/openbot-personality";
@@ -223,7 +224,6 @@ import { isCompactCommand, slashCommandName } from "./slash-command";
 
 const execFileAsync = promisify(execFile);
 const CLAUDE_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
-const CLAUDE_MEDIUM_EFFORT_MODELS: ReadonlySet<string> = new Set(["claude-opus-5-6", "claude-sonnet-5-6"]);
 const CLAUDE_THINKING_UPDATE_MODELS = /claude-(?:(?:fable|mythos)-5|(?:opus|sonnet)-5-[56])(?!\d)/u;
 const CLAUDE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
 type ClaudeEffort = (typeof CLAUDE_EFFORTS)[number];
@@ -1830,10 +1830,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         ];
         const supportedReasoningEfforts =
           discoveredReasoningEfforts.length > 0 ? discoveredReasoningEfforts : ["medium" as const];
-        const preferredEffort = CLAUDE_MEDIUM_EFFORT_MODELS.has(claudeModelKey(id)) ? "medium" : "high";
-        const defaultReasoningEffort = supportedReasoningEfforts.includes(preferredEffort)
-          ? preferredEffort
-          : (supportedReasoningEfforts[0] ?? "medium");
+        const defaultReasoningEffort = claudeDefaultReasoningEffort(supportedReasoningEfforts);
         effortCapabilities.set(
           id,
           model.supportsEffort === false
@@ -5860,10 +5857,6 @@ function dynamicContent(value: unknown): CallToolResult["content"] {
 
 function normalizeClaudeModel(model: string): string {
   return model.startsWith("claude-") ? model : defaultProviderModel("claude");
-}
-
-function normalizeClaudeEffort(effort: string): ClaudeEffort {
-  return isOneOf(CLAUDE_EFFORTS, effort) ? effort : "high";
 }
 
 function promptUuid(runtime: ThreadRuntime, requested: string | null | undefined): UUID {
