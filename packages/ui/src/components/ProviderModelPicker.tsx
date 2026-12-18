@@ -728,7 +728,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     const panel = () => (
       <Popover.Content
         ref={(element) => (popover = element)}
-        class={cx("provider-model-popover", props.portalClass)}
+        class={cx("provider-model-popover", props.portalClass, { "provider-model-resizable": !field() })}
         aria-hidden={open() ? undefined : "true"}
         data-side={side()}
         data-kb-top-layer={props.portalClass === undefined ? undefined : ""}
