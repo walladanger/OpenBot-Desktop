@@ -1,9 +1,9 @@
 # Releasing OpenBot
 
 For iOS builds uploaded to TestFlight through GitHub Actions, see
-[the mobile release guide](../apps/mobile/README.md#github-actions-testflight-release). For Android
+[the mobile release guide](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#github-actions-testflight-release). For Android
 builds uploaded to Google Play, see
-[the Google Play release guide](../apps/mobile/README.md#github-actions-google-play-release).
+[the Google Play release guide](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#github-actions-google-play-release).
 The mobile workflows are separate from the desktop tag release described below. A request to release
 OpenBot is a desktop release only. An agent does not start `release-ios.yml` or `release-android.yml`
 and does not run `mobile:ios:release:testflight` or `mobile:android:release:play`: a maintainer
@@ -546,7 +546,7 @@ A fix with no native change can go to the phones of a store version with no stor
 over-the-air update: `bun run mobile:ota:publish`. Its notes get a section with a fourth number, such
 as `1.5.0.1`, from `bun run mobile:release:ota`; the store version and `app.json` do not change.
 Merge the notes before the publish, so that the update banner shows them. The steps, the limits and
-the rollback are in [the mobile README](../apps/mobile/README.md#over-the-air-updates). The
+the rollback are in [the mobile README](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#over-the-air-updates). The
 `release-mobile-ota` skill does the full delivery with its checks.
 
 The same step sets that version for the store in `MOBILE_LATEST_VERSIONS` and in the `upTo` of each
@@ -558,7 +558,7 @@ The Android version in `MOBILE_LATEST_VERSIONS` is also the version of the APK t
 offers for a phone with no Google Play. The APK of a store build is a draft GitHub release, which is
 not public. The merge of this step makes it public (the `Publish the Android APK` workflow), before
 the account service deploys. That workflow fails when the version has no draft
-`android-v<version>`: see [Android APK](../apps/mobile/README.md#android-apk).
+`android-v<version>`: see [Android APK](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#android-apk).
 
 `scripts/check-release-notes.ts` stops a release when the section is missing, empty or appears two
 times, or when it has an unknown group, a group with no items, an item with no text or outside a
@@ -656,7 +656,7 @@ One-time setup:
    select Copy Role ID. Add the ID as the repository variable `DISCORD_RELEASE_ROLE_ID`.
 
 The mobile app has its own post, file, webhook and workflow. It waits until both stores have the
-version. See [the mobile Discord announcement](../apps/mobile/README.md#discord-announcement).
+version. See [the mobile Discord announcement](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#discord-announcement).
 
 ## Publish a version
 

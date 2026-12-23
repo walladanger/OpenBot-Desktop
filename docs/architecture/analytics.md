@@ -19,7 +19,7 @@ preference is loaded. UI actions never await analytics transport. Account/consen
 reject late results; ordered identity changes preserve attribution of already accepted events.
 A final SDK filter replaces properties to remove SDK-added Android referrers and route paths.
 The SDK's optional persistent queue and screen tracking are not enabled. Configuration, event
-semantics and native verification steps are in [the mobile README](../../apps/mobile/README.md#openpanel-product-analytics).
+semantics and native verification steps are in [the mobile README](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#openpanel-product-analytics).
 
 ## Chrome extension analytics
 

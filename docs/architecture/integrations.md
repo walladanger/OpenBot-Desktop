@@ -242,7 +242,7 @@ POST complete {flowId, query} ----------------> check state, give code to McpOAu
 | Host route (`requireAdmin` on every route) | [`src/main/team-api/route-sign-in-relay.ts`](../../src/main/team-api/route-sign-in-relay.ts) |
 | Host sign-in with no tab (`"relay"` mode) | [`src/main/host-sign-in-pages.ts`](../../src/main/host-sign-in-pages.ts), [`src/main/mcp-host-sign-ins.ts`](../../src/main/mcp-host-sign-ins.ts) |
 | Client flow (listen, open, complete, paste) | [`src/main/sign-in-relay-client.ts`](../../src/main/sign-in-relay-client.ts) |
-| Phone listener for a loopback return | [`apps/mobile/modules/sign-in-return`](../../apps/mobile/modules/sign-in-return), [`loopback-sign-in-return.ts`](../../apps/mobile/src/features/servers/model/loopback-sign-in-return.ts) |
+| Phone listener for a loopback return | [`apps/mobile/modules/sign-in-return`](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/modules/sign-in-return), [`loopback-sign-in-return.ts`](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/src/features/servers/model/loopback-sign-in-return.ts) |
 | Loopback listener checks (Host, method, path) | [`src/main/loopback-callback-server.ts`](../../src/main/loopback-callback-server.ts) |
 | Desktop IPC (`servers:mcp:sign-in-relay`, `servers:mcp:open-sign-in-relay`, `servers:mcp:complete-sign-in-relay`) | [`src/main/ipc/mcp-server-handlers.ts`](../../src/main/ipc/mcp-server-handlers.ts) |
 | Hosted return pages (`/mcp-sign-in/web`, `/mcp-sign-in/app`) | [`apps/auth-api/src/routes/mcp-sign-in/`](../../apps/auth-api/src/routes/mcp-sign-in/) |
@@ -1077,7 +1077,7 @@ Team API adapters stay while a release in the support window speaks them (see [T
 ## Test a sign-in through a joined server
 
 1. Two clients: `bun run dev:test-client` starts the services, the app and a second client with its
-   own profile (see [README.md: Commands](../../README.md#commands)). Join the app from the second
+   own profile (see [README.md: Commands](https://github.com/nightly-labs/openbot/blob/main/README.md#commands)). Join the app from the second
    client as an admin. Add a URL MCP server with OAuth on the host, and press Sign in on the client.
    The page must open in the client's browser, and the host must show the server as signed in.
 2. Paste fallback: hold port 28417 on the client with another program, and sign in again. The dialog
