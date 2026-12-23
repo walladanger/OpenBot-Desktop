@@ -2052,6 +2052,7 @@ export const messages = {
   "mobile.server.machine.disk": "Disk",
   "mobile.server.machine.cores": { other: "{cores} inti" },
   "mobile.server.machine.sizeDetail": "{used} dari {total}",
+  "mobile.server.machine.freeDetail": "{free} kosong dari {total}",
   "mobile.server.machine.unknown": "Tidak tersedia",
   "mobile.server.machine.unsupported": "Host ini tidak melaporkan penggunaan mesin. Perbarui host untuk melihatnya.",
   "mobile.server.planLimits.title": "Batas paket",

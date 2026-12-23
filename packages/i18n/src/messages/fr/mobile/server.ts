@@ -1661,6 +1661,7 @@ export const messages = {
   "mobile.server.machine.disk": "Disque",
   "mobile.server.machine.cores": { one: "{cores} cœur", other: "{cores} cœurs" },
   "mobile.server.machine.sizeDetail": "{used} sur {total}",
+  "mobile.server.machine.freeDetail": "{free} libres sur {total}",
   "mobile.server.machine.unknown": "Non disponible",
   "mobile.server.machine.unsupported":
     "Cet hôte n’indique pas l’utilisation de sa machine. Mettez l’hôte à jour pour la voir.",

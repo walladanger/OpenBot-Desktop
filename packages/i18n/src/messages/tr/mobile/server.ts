@@ -1629,6 +1629,7 @@ export const messages = {
   "mobile.server.machine.disk": "Disk",
   "mobile.server.machine.cores": { one: "{cores} çekirdek", other: "{cores} çekirdek" },
   "mobile.server.machine.sizeDetail": "{used} / {total}",
+  "mobile.server.machine.freeDetail": "{total} alanın {free} kadarı boş",
   "mobile.server.machine.unknown": "Kullanılamıyor",
   "mobile.server.machine.unsupported":
     "Bu ana makine, makine kullanımını bildirmiyor. Görmek için ana makineyi güncelle.",

@@ -1657,6 +1657,7 @@ export const messages = {
   "mobile.server.machine.disk": "Disco",
   "mobile.server.machine.cores": { one: "{cores} core", other: "{cores} core" },
   "mobile.server.machine.sizeDetail": "{used} di {total}",
+  "mobile.server.machine.freeDetail": "{free} liberi su {total}",
   "mobile.server.machine.unknown": "Non disponibile",
   "mobile.server.machine.unsupported": "Questo host non indica l’uso della sua macchina. Aggiorna l’host per vederlo.",
   "mobile.server.planLimits.title": "Limiti del piano",

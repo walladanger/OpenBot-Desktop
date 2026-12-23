@@ -1614,6 +1614,7 @@ export const messages = {
   "mobile.server.machine.disk": "ディスク",
   "mobile.server.machine.cores": { other: "{cores} コア" },
   "mobile.server.machine.sizeDetail": "{used} / {total}",
+  "mobile.server.machine.freeDetail": "{total} 中 {free} 空き",
   "mobile.server.machine.unknown": "利用できません",
   "mobile.server.machine.unsupported":
     "このホストはマシンの使用状況を報告しません。表示するにはホストを更新してください。",

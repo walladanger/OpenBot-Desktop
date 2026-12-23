@@ -1770,6 +1770,7 @@ export const messages = {
     other: "{cores} ядра",
   },
   "mobile.server.machine.sizeDetail": "{used} из {total}",
+  "mobile.server.machine.freeDetail": "{free} свободно из {total}",
   "mobile.server.machine.unknown": "Недоступно",
   "mobile.server.machine.unsupported":
     "Этот хост не сообщает об использовании своей машины. Обновите хост, чтобы увидеть его.",

@@ -1613,6 +1613,7 @@ export const messages = {
   "mobile.server.machine.disk": "Schijf",
   "mobile.server.machine.cores": { one: "{cores} kern", other: "{cores} kernen" },
   "mobile.server.machine.sizeDetail": "{used} van {total}",
+  "mobile.server.machine.freeDetail": "{free} vrij van {total}",
   "mobile.server.machine.unknown": "Niet beschikbaar",
   "mobile.server.machine.unsupported":
     "Deze host meldt het gebruik van zijn machine niet. Werk de host bij om het te zien.",

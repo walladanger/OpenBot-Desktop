@@ -1526,6 +1526,7 @@ export const messages = {
   "mobile.server.machine.disk": "磁盘",
   "mobile.server.machine.cores": { one: "{cores} 核", other: "{cores} 核" },
   "mobile.server.machine.sizeDetail": "{used} / {total}",
+  "mobile.server.machine.freeDetail": "{total} 中可用 {free}",
   "mobile.server.machine.unknown": "不可用",
   "mobile.server.machine.unsupported": "该主机不报告机器用量。请更新主机后查看。",
   "mobile.server.planLimits.title": "套餐用量上限",

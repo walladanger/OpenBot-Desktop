@@ -1682,6 +1682,7 @@ export const messages = {
   "mobile.server.machine.disk": "Datenträger",
   "mobile.server.machine.cores": { one: "{cores} Kern", other: "{cores} Kerne" },
   "mobile.server.machine.sizeDetail": "{used} von {total}",
+  "mobile.server.machine.freeDetail": "{free} frei von {total}",
   "mobile.server.machine.unknown": "Nicht verfügbar",
   "mobile.server.machine.unsupported":
     "Dieser Host meldet die Nutzung seiner Maschine nicht. Aktualisiere den Host, um sie zu sehen.",

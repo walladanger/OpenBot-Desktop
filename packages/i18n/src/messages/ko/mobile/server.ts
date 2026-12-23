@@ -1578,6 +1578,7 @@ export const messages = {
   "mobile.server.machine.disk": "디스크",
   "mobile.server.machine.cores": { other: "코어 {cores}개" },
   "mobile.server.machine.sizeDetail": "{used} / {total}",
+  "mobile.server.machine.freeDetail": "{total} 중 {free} 사용 가능",
   "mobile.server.machine.unknown": "사용할 수 없음",
   "mobile.server.machine.unsupported": "이 호스트는 머신 사용량을 알려 주지 않아요. 보려면 호스트를 업데이트하세요.",
   "mobile.server.planLimits.title": "요금제 한도",

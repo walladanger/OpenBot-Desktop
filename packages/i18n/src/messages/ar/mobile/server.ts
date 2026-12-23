@@ -2136,6 +2136,7 @@ export const messages = {
     other: "{cores} نواة",
   },
   "mobile.server.machine.sizeDetail": "{used} من {total}",
+  "mobile.server.machine.freeDetail": "{free} متاح من {total}",
   "mobile.server.machine.unknown": "غير متاح",
   "mobile.server.machine.unsupported": "لا يُبلغ هذا المضيف عن استخدام جهازه. حدّث المضيف لعرضه.",
   "mobile.server.planLimits.title": "حدود الخطة",

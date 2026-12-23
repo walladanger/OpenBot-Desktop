@@ -1780,6 +1780,7 @@ export const messages = {
     other: "{cores} rdzenia",
   },
   "mobile.server.machine.sizeDetail": "{used} z {total}",
+  "mobile.server.machine.freeDetail": "{free} wolne z {total}",
   "mobile.server.machine.unknown": "Niedostępne",
   "mobile.server.machine.unsupported": "Ten host nie podaje użycia swojej maszyny. Zaktualizuj hosta, aby je zobaczyć.",
   "mobile.server.planLimits.title": "Limity planu",

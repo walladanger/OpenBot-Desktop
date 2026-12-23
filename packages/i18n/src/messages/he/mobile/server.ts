@@ -1944,6 +1944,7 @@ export const messages = {
   "mobile.server.machine.disk": "דיסק",
   "mobile.server.machine.cores": { one: "ליבה אחת", two: "שתי ליבות", other: "{cores} ליבות" },
   "mobile.server.machine.sizeDetail": "{used} מתוך {total}",
+  "mobile.server.machine.freeDetail": "{free} פנויים מתוך {total}",
   "mobile.server.machine.unknown": "לא זמין",
   "mobile.server.machine.unsupported": "המארח הזה לא מדווח על השימוש במכונה שלו. יש לעדכן את המארח כדי לראות אותו.",
   "mobile.server.planLimits.title": "מגבלות המסלול",

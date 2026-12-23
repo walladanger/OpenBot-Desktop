@@ -1800,6 +1800,7 @@ export const messages = {
   "mobile.server.machine.disk": "ดิสก์",
   "mobile.server.machine.cores": { other: "{cores} คอร์" },
   "mobile.server.machine.sizeDetail": "{used} จาก {total}",
+  "mobile.server.machine.freeDetail": "ว่าง {free} จาก {total}",
   "mobile.server.machine.unknown": "ไม่พร้อมใช้งาน",
   "mobile.server.machine.unsupported": "โฮสต์นี้ไม่รายงานการใช้เครื่อง อัปเดตโฮสต์เพื่อดูข้อมูลนี้",
   "mobile.server.planLimits.title": "ขีดจำกัดแพ็กเกจ",
