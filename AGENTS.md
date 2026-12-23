@@ -399,7 +399,7 @@ Decided by the developer on 2026-12-19.
 When a dev command or the dev app does not behave as expected, read
 [Development environment](docs/development-environment.md) before you report a product bug.
 
-See [README.md — Commands](README.md#commands) for the flags these commands take, and
+See [README.md — Commands](https://github.com/nightly-labs/openbot/blob/main/README.md#commands) for the flags these commands take, and
 [docs/architecture/change-rules.md](docs/architecture/change-rules.md#change-rules) for why the registry works this way, when a dev command
 does not behave as expected.
 
@@ -428,7 +428,7 @@ Read the instruction file for each directory you change. Use the
 | [src/preload/AGENTS.md](src/preload/AGENTS.md) | Preload bridge and payload decoding |
 | [packages/ui/AGENTS.md](packages/ui/AGENTS.md) | Shared SolidJS controls and feature components |
 | [packages/team-client/AGENTS.md](packages/team-client/AGENTS.md) | Team WebRTC client and framing |
-| [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) | Expo and build/simulator permissions |
+| [apps/mobile/AGENTS.md](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/AGENTS.md) | Expo and build/simulator permissions |
 | [remote/api/AGENTS.md](remote/api/AGENTS.md) | Signal and TURN credentials |
 
 Write release notes in a new `changelog.d/<branch>.md` file, not in `CHANGELOG.md`, as

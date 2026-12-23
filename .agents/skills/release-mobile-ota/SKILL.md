@@ -8,7 +8,7 @@ description: Deliver an over-the-air (OTA) update of the OpenBot mobile app with
 An OTA update sends a new JavaScript bundle to the phones of a store build, through
 `apps/mobile-updates` at `https://updates.openbot.run`. There is no store review. A bad update
 reaches each phone at its next cold start. Read
-[the OTA section of the mobile README](../../../apps/mobile/README.md#over-the-air-updates) first.
+[the OTA section of the mobile README](https://github.com/nightly-labs/openbot/blob/main/apps/mobile/README.md#over-the-air-updates) first.
 
 When the user invokes this skill, they approve these actions, but only when each gate before them
 is green:
