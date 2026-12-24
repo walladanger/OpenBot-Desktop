@@ -34,13 +34,13 @@ jobs:
     env:
       BASE: main
       SYNC: upstream-sync
-      GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.BASE }}
           fetch-depth: 0
-          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          token: ${{ github.token }}
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -58,34 +58,27 @@ jobs:
           REF: ${{ inputs.ref || 'main' }}
         run: node .fork/sync-upstream.mjs --ref "$REF"
 
-      - name: Check the result
-        id: check
-        if: steps.sync.outputs.changed != '0'
-        continue-on-error: true
-        run: |
-          bun install --frozen-lockfile --ignore-scripts
-          check=$(node -e 'console.log(require("./.fork/config.json").check ?? "")')
-          if [ -n "$check" ]; then bash -c "$check"; fi
-
       - name: Push and open the pull request
         if: steps.sync.outputs.changed != '0'
         env:
           SHORT: ${{ steps.sync.outputs.short }}
           VERSION: ${{ steps.sync.outputs.version }}
-          CHECK_OUTCOME: ${{ steps.check.outcome }}
         run: |
+          check_result="Install and the check in .fork/config.json passed."
+          check_failed="**The install or the check in .fork/config.json failed.** See the run log before merging."
+          check=$(node -e 'console.log(require("./.fork/config.json").check ?? "")')
+          if bun install --frozen-lockfile --ignore-scripts; then
+            if [ -n "$check" ] && ! bash -c "$check"; then check_result="$check_failed"; fi
+          else
+            check_result="$check_failed"
+          fi
           short="$SHORT"
           version="$VERSION"
           git commit -q -m "chore: sync upstream OpenBot ${version} (${short})"
           git push --force origin "HEAD:refs/heads/$SYNC"
-          if [ "$CHECK_OUTCOME" = "success" ]; then
-            result="Install and the check in .fork/config.json passed."
-          else
-            result="**The install or the check in .fork/config.json failed.** See the run log before merging."
-          fi
           body="Rebuilds this repo from nightly-labs/openbot \`${short}\` (version ${version}).
 
-          ${result}
+          ${check_result}
 
           Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 

@@ -23,4 +23,4 @@ node .fork/sync-upstream.mjs
 git commit -m "chore: sync upstream OpenBot"
 ```
 
-If GitHub refuses to let the workflow open pull requests, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**, or add a `SYNC_TOKEN` secret with a token that can.
+If GitHub refuses to let the workflow open pull requests, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**. The workflow uses the default `GITHUB_TOKEN`; it needs no extra secret.
