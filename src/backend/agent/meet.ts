@@ -175,7 +175,7 @@ interface MeetChat {
   request: (agentId: string, text: string, sender?: ConversationMessageSender) => string;
 }
 
-export const installListener = Effect.fn("Meet.installListener")(function* (
+const installListener = Effect.fn("Meet.installListener")(function* (
   page: WebContents,
   url: URL,
   avatar: MeetAvatar | null,

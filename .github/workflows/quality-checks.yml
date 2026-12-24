@@ -25,7 +25,6 @@ jobs:
         run: bun run desktop:typecheck
       - name: Existing Biome lint
         run: bun run lint
-      - name: Report unused code and dependencies with Knip
+      - name: Unused code and dependencies with Knip
         if: "!cancelled()"
-        continue-on-error: true
         run: bun run knip:check

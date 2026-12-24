@@ -6,8 +6,18 @@ function compileCss(text: string): string {
   return [...text.matchAll(CSS_IMPORT)].map(([, specifier]) => `import "${specifier}";`).join("\n");
 }
 
+const HTML_SCRIPT = /<script[^>]*\bsrc=["']([^"']+)["']/g;
+
+// Vite serves the electron-vite renderer pages with the page directory as
+// root, so "/src/foo.tsx" in an HTML file means "src/foo.tsx" next to it.
+function compileHtml(text: string): string {
+  return [...text.matchAll(HTML_SCRIPT)]
+    .map(([, specifier]) => `import "${specifier?.replace(/^\//, "") ?? ""}";`)
+    .join("\n");
+}
+
 const config: KnipConfig = {
-  compilers: { css: compileCss },
+  compilers: { css: compileCss, html: compileHtml },
   ignoreIssues: {
     "packages/contracts/src/team-protocol/v*.ts": ["exports", "types"],
     "packages/contracts/src/team-protocol/*-v*.ts": ["exports", "types"],
@@ -65,8 +75,10 @@ const config: KnipConfig = {
         "tools/**/*.ts",
         "src/renderer/stories/agent-template-card-e2e-page.ts",
         "src/renderer/stories/prototype-support.tsx",
+        // electron-vite renderer pages (see electron.vite.config.ts input map)
+        "src/renderer/*.html",
       ],
-      project: ["apps/web/*.{ts,tsx}", "src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "tools/**/*.ts"],
+      project: ["apps/web/*.{ts,tsx}", "src/**/*.{ts,tsx,css,html}", "scripts/**/*.ts", "tools/**/*.ts"],
       paths: { "@openbot/renderer-web": ["./src/renderer/src/features/web-client/WebApp.tsx"] },
       ignoreDependencies: [
         "@speed-highlight/core",
