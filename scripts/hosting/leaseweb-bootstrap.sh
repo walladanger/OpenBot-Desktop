@@ -46,7 +46,7 @@ write_file() {
 
 if [ "$#" -eq 1 ]; then
   decoded=$(base64 -d <<<"$1" 2>/dev/null) || fail "The operator keys are not base64."
-  key_line='^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+=*( .*)?$'
+  key_line='^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|[s]k-ssh-ed25519@openssh\.com|[s]k-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+=*( .*)?$'
   operator_keys=()
   while IFS= read -r line; do
     case "$line" in '' | '#'*) continue ;; esac

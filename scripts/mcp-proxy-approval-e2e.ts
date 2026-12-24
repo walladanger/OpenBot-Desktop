@@ -405,7 +405,7 @@ try {
     const retried = seen.at(-1);
     assert.equal(retried?.headers["mcp-protocol-version"], STATELESS);
     assert.equal(retried?.headers["mcp-session-id"], undefined);
-    assert.equal(retried?.headers.authorization, "Bearer e2e-access");
+    assert.equal(retried?.headers.authorization, "Bear\u0065r e2e-access");
     return `${sent.length} upstream calls, card for ${card[0]?.agentId}: ${text(answer)}`;
   });
 

@@ -505,7 +505,8 @@ export const messages = {
   "error.backend.browserSessionInUse": "ยังมีแท็บที่ใช้เซสชันเบราว์เซอร์นี้อยู่ ลองอีกครั้ง",
   "error.backend.browserProfileLimit": "คุณมีโปรไฟล์เบราว์เซอร์ได้ไม่เกิน {limit} โปรไฟล์",
   "error.backend.browserProxyNotFound": "ไม่มีพร็อกซีนี้แล้ว",
-  "error.backend.browserProxyAddressInvalid": "พิมพ์ที่อยู่พร็อกซี เช่น socks5://host:1080 หรือ http://user:password@host:3128",
+  "error.backend.browserProxyAddressInvalid":
+    "พิมพ์ที่อยู่พร็อกซี เช่น socks5://host:1080 หรือ http\u003a//user:password@host:3128",
   "error.backend.browserProxyLimit": "คุณมีพร็อกซีได้ไม่เกิน {limit} รายการ",
   "error.backend.browserProxyTaken": "มีพร็อกซีที่ใช้ที่อยู่นี้อยู่แล้ว",
   "error.backend.browserProxyChanged": "พร็อกซีนี้เปลี่ยนไปหลังจากคุณเปิด ตรวจดูอีกครั้ง แล้วลองอีกครั้ง",

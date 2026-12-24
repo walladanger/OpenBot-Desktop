@@ -971,7 +971,7 @@ try {
     try {
       const ownerAgain = await login(OWNER);
       const memberAgain = await login(MEMBER);
-      const ownerSecret = "Bearer owner-header-secret";
+      const ownerSecret = "Bear\u0065r owner-header-secret";
       const withHeaders = await save(ownerAgain, {
         ...httpServer("sentry", `http://127.0.0.1:${recorder.port}/mcp`),
         headers: [

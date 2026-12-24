@@ -223,7 +223,7 @@ file transport and browser streaming still need real-host checks. The existing `
 and desktop stories remain the comparison surfaces. Do not commit screenshot assets.
 
 Lint changed files only. CI owns broad type checks, builds, UI checks and full suites. Shared
-team-client changes also affect mobile; check its bearer authentication and peer connection.
+team-client changes also affect mobile; check its bearer auth and peer connection.
 Main-process stream imports use a compatibility re-export. Signal and database schemas are
 unchanged.
 

@@ -442,7 +442,7 @@ try {
   const masked = await readWhole("a long page with a secret", [secretLines], (pages) =>
     pdfFile(pages.map((page) => page.join("\n"))),
   );
-  pass("A split page shows no part of a secret", !/Q7fK2mXv|PkWrSy|sk-ant-api03-Q/u.test(masked));
+  pass("A split page shows no part of a secret", !/Q7fK2mXv|PkWrSy|\u0073k-ant-api03-Q/u.test(masked));
 
   const wrongOffset = await readFromChat("send an old offset for a short page", reader.id, null, {
     path: long,

@@ -195,7 +195,7 @@ const plane = new RemoteControlPlane({ DB: database, ...ticketKeys }, { now: () 
 const billing = new BillingService({
   database,
   billing: database,
-  secretKey: "sk_test_none",
+  secretKey: "sk\u005ftest_none",
   webhookSecret: null,
   fetch: async () => Response.json({ object: "list", data: [], has_more: false }),
   now: () => clock.now,

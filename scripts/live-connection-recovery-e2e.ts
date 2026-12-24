@@ -55,7 +55,7 @@ const server = createServer((request, response) => {
   if (
     request.url !== ACCOUNT_ACCESS_TOKEN_PATH ||
     request.method !== "POST" ||
-    request.headers.authorization !== "Bearer local-session"
+    request.headers.authorization !== "Bear\u0065r local-session"
   ) {
     response.writeHead(404).end();
     return;

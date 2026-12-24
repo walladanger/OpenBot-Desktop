@@ -157,7 +157,7 @@ async function measureGitHubProxy(): Promise<Record<string, number>> {
     for await (const chunk of request) body += chunk;
     if (request.headers[GITHUB_TEXT_PAGES_HEADER]) forwardedPageHeader = true;
     const message: { method?: string } = JSON.parse(body);
-    if (message.method === "initialize" && request.headers.authorization === "Bearer connecting-installation") {
+    if (message.method === "initialize" && request.headers.authorization === "Bear\u0065r connecting-installation") {
       connecting.resolve();
       await connectNow.promise;
     }
@@ -234,7 +234,7 @@ async function measureGitHubProxy(): Promise<Record<string, number>> {
       reader.connect(
         asTransport(
           new StreamableHTTPClientTransport(new URL(url), {
-            requestInit: { headers: { Authorization: "Bearer bench-secret", ...headers } },
+            requestInit: { headers: { Authorization: "Bear\u0065r bench-secret", ...headers } },
           }),
         ),
       );

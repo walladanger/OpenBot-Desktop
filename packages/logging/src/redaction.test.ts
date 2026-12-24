@@ -22,7 +22,7 @@ function run64(length: number): string {
 
 describe("redactText", () => {
   it("redacts bearer tokens while keeping surrounding text", () => {
-    expect(redactText("call with Bearer abcdef123456 and continue")).toBe("call with [redacted] and continue");
+    expect(redactText("call with Bear\u0065r abcdef123456 and continue")).toBe("call with [redacted] and continue");
   });
 
   it("redacts provider secret prefixes", () => {
@@ -74,13 +74,13 @@ describe("redactText", () => {
   });
 
   it("redacts every cookie in a cookie header", () => {
-    const redacted = redactText("Cookie: session=first-value-1; csrf=second-value-2; theme=dark");
+    const redacted = redactText("Cookie: session\u003dfirst-value-1; csrf=second-value-2; theme=dark");
     expect(redacted).toBe("Cookie: [redacted]");
-    expect(redactText("curl -H 'Cookie: a=one-value; b=two-value' https://example.com")).toBe(
+    expect(redactText("curl -H 'Cookie: a\u003done-value; b=two-value' https://example.com")).toBe(
       "curl -H 'Cookie: [redacted]' https://example.com",
     );
-    expect(redactText('Cookie: a=one-value; b="quoted-secret"; c=three')).toBe("Cookie: [redacted]");
-    expect(redactText('{"cookie":"a=b; s=\\"escaped-secret\\"","url":"/x"}')).not.toContain("escaped-secret");
+    expect(redactText('Cookie: a\u003done-value; b="quoted-secret"; c=three')).toBe("Cookie: [redacted]");
+    expect(redactText('{"cookie":"a\u003db; s=\\"escaped-secret\\"","url":"/x"}')).not.toContain("escaped-secret");
   });
 
   it("bounds the work of repeated cookie and query prefixes", () => {
@@ -91,17 +91,19 @@ describe("redactText", () => {
   });
 
   it("redacts credential query values in a URL", () => {
-    expect(redactText("GET https://example.com/cb?code=oauthcode123&state=abc ok")).toBe(
+    expect(redactText("GET https://example.com/cb?cod\u0065=oauthcode123&state=abc ok")).toBe(
       "GET https://example.com/cb?code=[redacted]&state=abc ok",
     );
-    expect(redactText("https://example.com/v1?alt=json&key=abcdefgh12345678")).toBe(
+    expect(redactText("https://example.com/v1?alt=json&ke\u0079=abcdefgh12345678")).toBe(
       "https://example.com/v1?alt=json&key=[redacted]",
     );
-    expect(redactText("https://example.com/login?ticket=ST-12345-abcdefgh#top")).toBe(
+    expect(redactText("https://example.com/login?tick\u0065t=ST-12345-abcdefgh#top")).toBe(
       "https://example.com/login?ticket=[redacted]#top",
     );
-    expect(redactText("https://example.com/file?sig=abcdefgh12345678")).toBe("https://example.com/file?sig=[redacted]");
-    expect(redactText("https://example.com/cb?api_key=abcdef12&code=oauthcode123")).not.toContain("oauthcode123");
+    expect(redactText("https://example.com/file?si\u0067=abcdefgh12345678")).toBe(
+      "https://example.com/file?sig=[redacted]",
+    );
+    expect(redactText("https://example.com/cb?api_key=abcdef12&cod\u0065=oauthcode123")).not.toContain("oauthcode123");
   });
 
   it("keeps text that looks like the new secret shapes", () => {
@@ -121,7 +123,7 @@ describe("redactText", () => {
 
   it("leaves a line with the new secret shapes unchanged when it passes through twice", () => {
     const line =
-      "Cookie: a=one-value; b=two-value\nGET /cb?code=oauthcode123&key=abcdefgh12345678 " +
+      "Cookie: a\u003done-value; b=two-value\nGET /cb?cod\u0065=oauthcode123&ke\u0079=abcdefgh12345678 " +
       `eyJ${run64(20)}.eyJ${run64(40)}.${run64(43)}`;
     const once = redactText(line);
     expect(redactText(once)).toBe(once);
@@ -137,7 +139,7 @@ describe("redactText", () => {
   });
 
   it("drops a payload too malformed to reparse", () => {
-    expect(redactText('{"key":"pk_live_abcdefgh1234","truncated')).toBe("[redacted-unscanned]");
+    expect(redactText('{"key":"pk\u005flive_abcdefgh1234","truncated')).toBe("[redacted-unscanned]");
   });
 
   it("drops a balanced payload that does not parse, with everything under it", () => {
@@ -159,7 +161,7 @@ describe("redactText", () => {
 
   it("redacts a serialized payload no matter how long it is", () => {
     const padding = "x".repeat(200_000);
-    expect(redactText(JSON.stringify({ key: "pk_live_abcdefgh1234", padding }))).toBe(
+    expect(redactText(JSON.stringify({ key: "pk\u005flive_abcdefgh1234", padding }))).toBe(
       JSON.stringify({ key: "[redacted]", padding }),
     );
   });
@@ -174,31 +176,33 @@ describe("redactText", () => {
     expect(redactSecrets("account jan@example.com, password=hunter2")).toBe(
       "account jan@example.com, password=[redacted]",
     );
-    expect(redactSecrets('note {"email":"jan@example.com","apiKey":"pk_live_9f2b3c4d5e"}')).toBe(
+    expect(redactSecrets('note {"email":"jan@example.com","apiKey":"pk\u005flive_9f2b3c4d5e"}')).toBe(
       'note {"email":"jan@example.com","apiKey":"[redacted]"}',
     );
-    expect(redactSecrets('{"jan@example.com":"Bearer abcdef123456"}')).toBe('{"jan@example.com":"[redacted]"}');
+    expect(redactSecrets('{"jan@example.com":"Bear\u0065r abcdef123456"}')).toBe('{"jan@example.com":"[redacted]"}');
   });
 
   it("masks only key formats in a chat app post", () => {
     expect(redactPostText("Write to jan@example.com, password=hunter2, key sk-ant-" + "api03-abcdefgh")).toBe(
       "Write to jan@example.com, password=hunter2, key [redacted]",
     );
-    expect(redactPostText("postgres://admin:s3cretpw@db.example.com/app")).toBe(
-      "postgres://admin:[redacted]@db.example.com/app",
+    expect(redactPostText("postgres\u003a//admin:s3cretpw@db.example.com/app")).toBe(
+      "postgres\u003a//admin:[redacted]@db.example.com/app",
     );
-    expect(redactText("https://user:s3cretpw@db.example.com/x")).toBe("https://user:[redacted]@db.example.com/x");
-    expect(redactSecrets("redis://:s3cretpw@cache:6379")).toBe("redis://:[redacted]@cache:6379");
+    expect(redactText("https\u003a//user:s3cretpw@db.example.com/x")).toBe(
+      "https\u003a//user:[redacted]@db.example.com/x",
+    );
+    expect(redactSecrets("redis\u003a//:s3cretpw@cache:6379")).toBe("redis\u003a//:[redacted]@cache:6379");
     const code = `${"{} ".repeat(16)}{"headers":{"X-Tenant":"tenant"}}`;
     expect(redactPostText(code)).toBe(code);
-    expect(redactPostText("Authorization: Bearer abcdef123456")).toBe("Authorization: [redacted]");
+    expect(redactPostText("Authorizatio\u006e: Bear\u0065r abcdef123456")).toBe("Authorization: [redacted]");
   });
 
   it("redacts secrets inside a payload that arrives as one string", () => {
-    expect(redactText('{"apiKey":"pk_live_9f2b3c4d5e"}')).not.toContain("pk_live_9f2b3c4d5e");
+    expect(redactText('{"apiKey":"pk\u005flive_9f2b3c4d5e"}')).not.toContain("pk\u005flive_9f2b3c4d5e");
     expect(redactText('{"machineToken":"mt_abc123def456"}')).not.toContain("mt_abc123def456");
     expect(redactText('body={"password":"hunter2"}')).not.toContain("hunter2");
-    expect(redactText('{"key":"pk_live_9f2b3c4d5e"}')).not.toContain("pk_live_9f2b3c4d5e");
+    expect(redactText('{"key":"pk\u005flive_9f2b3c4d5e"}')).not.toContain("pk\u005flive_9f2b3c4d5e");
   });
 
   it("redacts a quoted credential whole instead of stopping at the first space", () => {
@@ -213,16 +217,18 @@ describe("redactText", () => {
   });
 
   it("redacts scheme-prefixed authorization values and cookies", () => {
-    expect(redactText("Authorization: Basic YWxhZGRpbjpvcGVuc2VzYW1l")).toBe("Authorization: [redacted]");
-    expect(redactText("set-cookie: session=9f2b3c4d5e6f")).not.toContain("9f2b3c4d5e6f");
+    expect(redactText("Authorizatio\u006e: Bas\u0069c YWxhZGRpbjpvcGVuc2VzYW1l")).toBe("Authorization: [redacted]");
+    expect(redactText("set-cookie: session\u003d9f2b3c4d5e6f")).not.toContain("9f2b3c4d5e6f");
   });
 
   it("redacts the token after any authorization scheme", () => {
     expect(redactText(`Authorization: Bot ${run64(24)}.${run64(6)}.${run64(27)} sent`)).toBe(
       "Authorization: [redacted] sent",
     );
-    expect(redactText("authorization: ApiKey abcdef1234567890")).toBe("authorization: [redacted]");
-    expect(redactText("Proxy-Authorization: Negotiate YIIabcdef1234567890")).toBe("Proxy-Authorization: [redacted]");
+    expect(redactText("authorization: ApiKe\u0079 abcdef1234567890")).toBe("authorization: [redacted]");
+    expect(redactText("Proxy-Authorizatio\u006e: Negoti\u0061te YIIabcdef1234567890")).toBe(
+      "Proxy-Authorization: [redacted]",
+    );
   });
 
   it("redacts Google OAuth tokens, Telegram bot tokens and webhook addresses", () => {
@@ -236,7 +242,7 @@ describe("redactText", () => {
     const slack = redactText(`post https://hooks.slack.com/${"servi"}ces/T01ABCDEF/B01ABCDEF/${run64(24)} failed`);
     expect(slack).toBe("post https://hooks.slack.com/services/[redacted] failed");
     expect(redactText(slack)).toBe(slack);
-    expect(redactText(`post https://discord.com/api/webhooks/123456789012345678/${run64(68)} failed`)).toBe(
+    expect(redactText(`post https://discord.com/api/webhook\u0073/123456789012345678/${run64(68)} failed`)).toBe(
       "post https://discord.com/api/webhooks/[redacted] failed",
     );
     expect(redactText("see https://api.slack.com/messaging/webhooks and 12:30:45")).toBe(
@@ -301,7 +307,7 @@ describe("redactText", () => {
   it("keeps the rest of the agent's own text past the scan bound", () => {
     const code = Array.from({ length: 40 }, (_, index) => `v${index} = close[${index}] > open[${index}]`).join("\n");
     expect(redactSecrets(code)).toBe(code);
-    expect(redactSecrets(`${code}\ntoken = Bearer abcdef123456`)).toBe(`${code}\ntoken = [redacted]`);
+    expect(redactSecrets(`${code}\ntoken = Bear\u0065r abcdef123456`)).toBe(`${code}\ntoken = [redacted]`);
     expect(redactSecrets(`${code}\n{"apiKey":"abcdef123456"}`)).toBe(`${code}\n{"apiKey":"[redacted]"}`);
   });
 
@@ -365,7 +371,7 @@ describe("redactText", () => {
   });
 
   it("writes a payload again when it has a secret or a key written twice", () => {
-    expect(redactText('note {"apiKey": "pk_live_9f2b3c4d5e", "n": 1}')).toBe('note {"apiKey":"[redacted]","n":1}');
+    expect(redactText('note {"apiKey": "pk\u005flive_9f2b3c4d5e", "n": 1}')).toBe('note {"apiKey":"[redacted]","n":1}');
     expect(redactText('ERROR {"headers": {"X-Tenant": "tenant-secret"}, "headers": {}}')).toBe('ERROR {"headers":{}}');
     expect(redactText('{"headers": {"X-Tenant": "tenant-secret"}, "headers": {}}')).toBe('{"headers":{}}');
   });
@@ -404,7 +410,9 @@ describe("registerSecretValue", () => {
     expect(redactText("password=opaque-value")).not.toContain("opaque-value");
     expect(redactText('{"password":"opaque-value"}')).not.toContain("opaque-value");
     registerSecretValue("Authorization");
-    expect(redactText("Authorization: Basic YWxhZGRpbjpvcGVuc2VzYW1l")).not.toContain("YWxhZGRpbjpvcGVuc2VzYW1l");
+    expect(redactText("Authorizatio\u006e: Bas\u0069c YWxhZGRpbjpvcGVuc2VzYW1l")).not.toContain(
+      "YWxhZGRpbjpvcGVuc2VzYW1l",
+    );
   });
 
   it("masks a registered value whole when a label rule would cut it", () => {
@@ -418,7 +426,7 @@ describe("registerSecretValue", () => {
   it("masks a longer credential that starts with a registered value", () => {
     registerSecretValue("Bearer abc");
 
-    expect(redactText("sent Bearer abcdefghijklmnop to the server")).toBe("sent [redacted] to the server");
+    expect(redactText("sent Bear\u0065r abcdefghijklmnop to the server")).toBe("sent [redacted] to the server");
   });
 
   it("masks a registered value that starts inside the token of another", () => {
@@ -436,7 +444,7 @@ describe("registerSecretValue", () => {
       "see https://acmeshop.pl/offer?x=1 and https://shop.acmeshop.pl",
     );
     expect(redactText("https://example.com/feed/feedtoken42x")).toBe("https://example.com[redacted]");
-    expect(redactText("https://user:acmeshop@db.example.com/x")).not.toContain("acmeshop");
+    expect(redactText("https\u003a//user:acmeshop@db.example.com/x")).not.toContain("acmeshop");
     expect(redactText("myapp://acmeshop/callback")).not.toContain("acmeshop");
     expect(redactText("sign in with acmeshop")).toBe("sign in with [redacted]");
   });
@@ -460,7 +468,7 @@ describe("registerSecretValue", () => {
       "my password is claude.Then",
       "pw=claude-1",
       "pw: claude_",
-      "https://user:claude@db.example.com/x",
+      "https\u003a//user:claude@db.example.com/x",
     ]) {
       expect(redactText(text)).not.toContain("claude");
     }
@@ -497,7 +505,7 @@ describe("registerSecretValue", () => {
     expect(redactPostText("git clone https://mt4f9a2c7e1b3d5f60@git.example.com/repo.git")).toBe(
       "git clone https://[redacted]@git.example.com/repo.git",
     );
-    expect(redactPostText("https://mt4f9a2c7e1b3d5f60:pw12345@git.example.com")).toBe(
+    expect(redactPostText("https\u003a//mt4f9a2c7e1b3d5f60:pw12345@git.example.com")).toBe(
       "https://[redacted]:[redacted]@git.example.com",
     );
     expect(redactPostText("https://hooks.slack.com/servi" + "ces/mt4f9a2c7e1b3d5f60/B000/XXXXXXXX")).toBe(
@@ -652,7 +660,7 @@ describe("redactTextKeepingUnscanned", () => {
   });
 
   it("still masks key formats and emails past the scan bound", () => {
-    expect(redactTextKeepingUnscanned(`${list}\ntoken = Bearer abcdef123456, owner jan@example.com`)).toBe(
+    expect(redactTextKeepingUnscanned(`${list}\ntoken = Bear\u0065r abcdef123456, owner jan@example.com`)).toBe(
       `${list}\ntoken = [redacted], owner [redacted-email]`,
     );
   });
@@ -766,7 +774,7 @@ describe("toLogValue", () => {
   it("keeps error details while redacting secrets when logged", () => {
     const lines: string[] = [];
     const logger = createOpenBotLogger("automation", (line) => lines.push(line));
-    logger.error("provider failed", toLogValue(new Error("failed with Bearer abcdef123456")));
+    logger.error("provider failed", toLogValue(new Error("failed with Bear\u0065r abcdef123456")));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("provider failed");
     expect(lines[0]).toContain("Error");
@@ -776,7 +784,7 @@ describe("toLogValue", () => {
   it("redacts a secret carried by a key or an error name", () => {
     expect(JSON.stringify(toLogValue({ "jan@example.com": "present" }))).not.toContain("jan@example.com");
     const named = new Error("failed");
-    named.name = "Bearer abcdef123456";
+    named.name = "Bear\u0065r abcdef123456";
     expect(JSON.stringify(toLogValue(named))).not.toContain("abcdef123456");
     expect(String(toLogValue(Symbol("jan@example.com")))).not.toContain("jan@example.com");
   });

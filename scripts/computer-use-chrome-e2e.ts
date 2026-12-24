@@ -121,7 +121,7 @@ if (process.platform !== "darwin") throw new Error("This check uses Chrome on ma
 const directory = await mkdtemp(join(tmpdir(), "ob-cu-"));
 const server = createServer((request, response) => {
   if (request.url === "/login") {
-    response.writeHead(302, { Location: "/", "Set-Cookie": "fixture=1; HttpOnly; SameSite=Strict; Path=/" });
+    response.writeHead(302, { Location: "/", "Set-Cookie": "fixture\u003d1; HttpOnly; SameSite=Strict; Path=/" });
     response.end();
     return;
   }

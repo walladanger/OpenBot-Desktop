@@ -238,7 +238,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "Gunakan socks5, http, atau https. Nama pengguna dan kata sandi bersifat opsional untuk tiap jenis. Kata sandi tetap terenkripsi di komputer yang menjalankan OpenBot.",
   "browser.proxies.address": "Alamat",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": { other: "{count} profil menggunakan proksi ini. Semuanya akan beralih ke Otomatis." },
   "browser.proxies.deleteUnused": "Tidak ada profil yang menggunakan proksi ini.",
   "browser.proxies.failing": "{name} tidak merespons",

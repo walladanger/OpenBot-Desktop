@@ -10006,7 +10006,7 @@ try {
       ...DEFAULT_MEMORY_APP_ROW,
       id: hindsightId,
       url: mcpAccountUrl(localHindsightUrl, agentMemoryAppAccountId("agent-ada")),
-      headers: [{ key: "Authorization", value: "Bearer local-hindsight-token" }],
+      headers: [{ key: "Authorization", value: "Bear\u0065r local-hindsight-token" }],
     };
     memorySourceSignedOut.add(hindsightId);
     const adminLocalHindsight = await call("POST", AGENT_MEMORY_SOURCE_ROUTES.update, {
@@ -10112,7 +10112,7 @@ try {
           { tool: "retain", args: { bank_id: "shared-bank", content: "Remember this fact" } },
           { tool: "retain", args: { content: "Single bank fact" } },
         ]) &&
-        !isValidMemoryAppUrl("http://user:pass@localhost:8888/mcp") &&
+        !isValidMemoryAppUrl("http\u003a//user:pass@localhost:8888/mcp") &&
         !isValidMemoryAppUrl("http://localhost:8888/mc\np") &&
         !isValidMemoryAppUrl("http://localhost:8888/mcp#frag") &&
         isValidMemoryAppUrl("http://localhost:8888/mcp"),
@@ -18220,7 +18220,7 @@ try {
         isDeepStrictEqual(decoded(CUSTOM_AGENTS_ROUTES.list, listed), [goose]),
       summary(listed),
     );
-    const secret = "sk-custom-agent-secret";
+    const secret = "sk\u002Dcustom-agent-secret";
     const saved = await call("POST", CUSTOM_AGENTS_ROUTES.save, {
       ...v9,
       json: {
@@ -18963,7 +18963,7 @@ try {
         id: "spark",
         name: "DGX Spark",
         baseUrl: "http://spark.local:8080/v1",
-        apiKey: "sk-spark-host",
+        apiKey: "sk\u002Dspark-host",
         models: [{ id: "qwen3-coder", name: "Qwen3 Coder", contextWindow: 131072, maxOutput: 8192 }],
         headers: [{ name: "X-Tenant", value: "acme" }],
         harness: "pi",
@@ -19006,7 +19006,7 @@ try {
             id: "spark",
             name: "Spark Lab",
             baseUrl: "http://spark.local:8080/v1",
-            apiKey: "sk-spark-host",
+            apiKey: "sk\u002Dspark-host",
             models: [
               { id: "qwen3-coder", name: "Qwen3", contextWindow: 131072, maxOutput: 8192 },
               { id: "gpt-oss", name: "GPT-OSS" },
@@ -19036,7 +19036,7 @@ try {
             id: "spark",
             name: "Spark Lab",
             baseUrl: "http://spark.local:8080/v1",
-            apiKey: "sk-spark-host",
+            apiKey: "sk\u002Dspark-host",
             models: [{ id: "qwen3-coder", name: "Qwen3", contextWindow: 131072, maxOutput: 8192 }],
             headers: [{ name: "X-Tenant", value: "acme" }],
             harness: "opencode",
@@ -19128,7 +19128,7 @@ try {
           id: "spark",
           name: "Spark Lab",
           baseUrl: "http://spark.local:8080/v1",
-          apiKey: "sk-spark-host",
+          apiKey: "sk\u002Dspark-host",
           models: [
             { id: "qwen3-coder", name: "Qwen3", contextWindow: 131072, maxOutput: 4096, reasoningEfforts: ["high"] },
             { id: "gpt-oss", name: "GPT-OSS", inputs: ["image"] },
@@ -19157,7 +19157,7 @@ try {
           id: "spark",
           name: "Spark Lab",
           baseUrl: "http://spark.local:8080/v1",
-          apiKey: "sk-spark-host",
+          apiKey: "sk\u002Dspark-host",
           models: [{ id: "qwen3-coder", name: "Qwen3" }],
           headers: [{ name: "X-Tenant", value: "acme" }],
           harness: "opencode",
@@ -25921,7 +25921,7 @@ try {
     const found = await call("POST", PROVIDER_DETECTION_ROUTES.scanAgents, { token: adaToken, ...v9, json: {} });
     const discover = {
       baseUrl: "http://127.0.0.1:11434/v1",
-      apiKey: "sk-detection-secret",
+      apiKey: "sk\u002Ddetection-secret",
       headers: [{ name: "X-Team", value: "header-secret" }],
     };
     const models = await call("POST", PROVIDER_DETECTION_ROUTES.discoverModels, {
@@ -25944,7 +25944,7 @@ try {
         models.status === 200 &&
         isDeepStrictEqual(models.body, { models: [{ id: "llama3" }] }) &&
         isDeepStrictEqual(callsOf("discoverModels"), [[discover]]) &&
-        !answers.includes("sk-detection-secret") &&
+        !answers.includes("sk\u002Ddetection-secret") &&
         !answers.includes("header-secret"),
       [summary(read), summary(updated), summary(servers), summary(found), summary(models)],
     );

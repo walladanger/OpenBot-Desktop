@@ -813,7 +813,7 @@ export class RemoteScreenGateway {
             ? "; Secure; SameSite=None"
             : "; SameSite=Strict";
         response.writeHead(204, {
-          "Set-Cookie": `${VIEWER_COOKIE}=${cookie}; HttpOnly${cookiePolicy}; Path=${TEAM_API_ROUTES.remoteScreen.session(session.snapshot.id)}/; Max-Age=86400`,
+          "Set-Cookie": `${VIEWER_COOKIE}\u003d${cookie}; HttpOnly${cookiePolicy}; Path=${TEAM_API_ROUTES.remoteScreen.session(session.snapshot.id)}/; Max-Age=86400`,
           "Cache-Control": "no-store",
         });
         response.end();

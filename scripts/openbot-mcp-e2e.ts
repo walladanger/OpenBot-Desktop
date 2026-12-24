@@ -238,10 +238,11 @@ export async function checkOpenBotMcp(
       inspectMcpServer({ ...config, headers: [{ key: "Authorization", value: await credential("catalog") }] }),
     );
     assert.equal(discovery.error, null);
+    const catalogCredential = await credential("catalog");
     const listing = await fetch(url, {
       method: "POST",
       headers: {
-        authorization: await credential("catalog"),
+        authorization: catalogCredential,
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
       },

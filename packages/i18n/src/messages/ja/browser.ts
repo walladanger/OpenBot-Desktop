@@ -233,7 +233,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "socks5、http、https を使用できます。ユーザー名とパスワードはどの種類でも任意です。パスワードは OpenBot を実行しているコンピューターに暗号化して保存されます。",
   "browser.proxies.address": "アドレス",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     other: "{count} 個のプロファイルがこのプロキシを使用しています。これらは「自動」に切り替わります。",
   },

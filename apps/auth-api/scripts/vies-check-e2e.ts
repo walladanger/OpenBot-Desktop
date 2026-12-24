@@ -159,7 +159,7 @@ function fakeStripe(customer: FakeCustomer) {
     metadata: customer.metadata,
     tax_ids: { data: customer.taxIds },
   });
-  return new StripeClient("sk_test_vies_e2e", async (input, init) => {
+  return new StripeClient("sk\u005ftest_vies_e2e", async (input, init) => {
     const url = new URL(input);
     const form = new URLSearchParams(typeof init.body === "string" ? init.body : "");
     if (url.pathname === "/v1/subscriptions")

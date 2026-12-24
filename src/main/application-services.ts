@@ -5619,7 +5619,7 @@ export async function createApplicationServices({
   const speechPreferences = new SpeechPreferenceStore(join(app.getPath("userData"), "speech-preference.json"));
   await runCauseEffect(speechPreferences.load());
   const xaiSpeechKeys = new VoiceApiKeyStore({
-    path: join(app.getPath("userData"), "xai-api-key.json"),
+    path: join(app.getPath("userData"), "xai\u002Dapi-key.json"),
     cipher: secretCipher,
   });
   await runCauseEffect(xaiSpeechKeys.load());

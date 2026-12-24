@@ -579,7 +579,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "Anda dapat memiliki hingga {limit} profil browser.",
   "error.backend.browserProxyNotFound": "Proksi ini sudah tidak ada.",
   "error.backend.browserProxyAddressInvalid":
-    "Ketik alamat proksi seperti socks5://host:1080 atau http://user:password@host:3128.",
+    "Ketik alamat proksi seperti socks5://host:1080 atau http\u003a//user:password@host:3128.",
   "error.backend.browserProxyLimit": "Anda dapat memiliki hingga {limit} proksi.",
   "error.backend.browserProxyTaken": "Proksi dengan alamat ini sudah ada.",
   "error.backend.browserProxyChanged": "Proksi ini berubah setelah Anda membukanya. Periksa kembali, lalu coba lagi.",

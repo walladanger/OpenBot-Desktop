@@ -1646,7 +1646,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   `email-cache.bin` and `email-threads.bin`; turning Email off deletes both files. The password is
   redacted from logs, exports and diagnostics.
 - The xAI API key for spoken replies is kept in
-  `~/Library/Application Support/OpenBot/xai-api-key.json`, encrypted by the operating system's
+  <code>~/Library/Application Support/OpenBot/xai&#45;api-key.json</code>, encrypted by the operating system's
   secret storage. The app window never receives the key back. Remove key in **Settings → Voice**
   deletes the file. The key is redacted from logs, exports and diagnostics.
 - The API key of the voice server is kept in

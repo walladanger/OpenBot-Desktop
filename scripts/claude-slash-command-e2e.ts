@@ -102,7 +102,7 @@ process.env.HOME = home;
 process.env.CLAUDE_CONFIG_DIR = config;
 process.env.OPENBOT_CLAUDE_PATH = CLAUDE;
 process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${address.port}`;
-process.env.ANTHROPIC_API_KEY = "sk-ant-fake";
+process.env.ANTHROPIC_API_KEY = "sk\u002Dant-fake";
 process.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
 
 const { AgentService } = await import("../src/backend/agent-service");

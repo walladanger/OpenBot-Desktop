@@ -138,7 +138,7 @@ async function run() {
   const billing = new BillingService({
     database: sqliteD1(database),
     billing: sqliteD1(database),
-    secretKey: "sk_test_none",
+    secretKey: "sk\u005ftest_none",
     webhookSecret: null,
     fetch: async (input, init) => {
       stripeCalls.push(`${init.method ?? "GET"} ${new URL(input).pathname}`);

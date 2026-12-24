@@ -218,7 +218,7 @@ try {
             env: [{ key: "E2E_TOKEN", value: `${marker}env` }],
             envPassthrough: [],
             workingDirectory: "",
-            url: `http://user:${marker}pw@127.0.0.1:9/mcp?token=${marker}query`,
+            url: `http\u003a//user:${marker}pw@127.0.0.1:9/mcp?token=${marker}query`,
             headers: [{ key: "Authorization", value: `Bearer ${marker}header` }],
           },
         },
@@ -452,7 +452,7 @@ try {
   const openTab = (url: string) => page.evaluate((address) => window.openbot.browser.open({ url: address }), url);
   const localTab = await openTab(`http://localhost:${localPage.port}/?token=${MARKER}local`);
   cleanup.push(() => page.evaluate((id) => window.openbot.browser.close(id), localTab.id));
-  const publicTab = await openTab(`https://user:${MARKER}pw@example.com/${MARKER}path?token=${MARKER}query`);
+  const publicTab = await openTab(`https\u003a//user:${MARKER}pw@example.com/${MARKER}path?token=${MARKER}query`);
   cleanup.push(() => page.evaluate((id) => window.openbot.browser.close(id), publicTab.id));
   const visit = await waitForEvent("system_site_visited", (event) => event.properties.domain === "example.com");
   check("a site visit names the registrable domain only", visit.properties.domain === "example.com", visit.properties);

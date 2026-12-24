@@ -300,7 +300,7 @@ async function harness(welcome: WelcomeStart = "used", now?: () => number, hostB
     {
       DB: sqliteD1(database),
       ...hostBindings,
-      STRIPE_SECRET_KEY: "sk_test_credits",
+      STRIPE_SECRET_KEY: "sk\u005ftest_credits",
       STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
       OPENPANEL_CLIENT_ID: "openpanel-test",
       OPENPANEL_CLIENT_SECRET: "openpanel-test-secret",

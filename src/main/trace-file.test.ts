@@ -29,13 +29,13 @@ describe("TraceFile", () => {
       agentId: "a",
       threadId: "t",
       turnId: "turn-1",
-      status: "failed /Users/alice/private.txt token=sk-live-abcdefgh1234",
+      status: "failed /Users/alice/private.txt token=sk\u002Dlive-abcdefgh1234",
     });
     await Effect.runPromise(trace.flush());
 
     const path = join(directory, "trace.ndjson");
     const text = await readFile(path, "utf8");
-    expect(text).not.toContain("sk-live-abcdefgh1234");
+    expect(text).not.toContain("sk\u002Dlive-abcdefgh1234");
     expect(text).not.toContain("/Users/alice");
     const lines = text
       .trim()

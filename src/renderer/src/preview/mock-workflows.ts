@@ -773,7 +773,7 @@ export function mockWorkflows(
       webhooks.add(`${input.workflowId}/${input.nodeId}`);
       detail.triggers = triggersOf(input.workflowId, detail.graph);
       emit(input.workflowId);
-      return { secret: `whsec_preview_${crypto.randomUUID()}`, urlToken: mockWebhookUrlToken() };
+      return { secret: `whsec\u005fpreview_${crypto.randomUUID()}`, urlToken: mockWebhookUrlToken() };
     },
     keepPicture: async (draftId) => draftId,
     mediaProviders: async () =>

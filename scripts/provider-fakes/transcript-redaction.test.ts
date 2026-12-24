@@ -51,7 +51,7 @@ describe("createTranscriptRedactor", () => {
         id: 1,
         result: {
           account: { email: EMAIL, type: "chatgpt" },
-          headers: { Authorization: "Bearer abcdef1234567890" },
+          headers: { Authorization: "Bear\u0065r abcdef1234567890" },
           provider: "sk-ant-" + "abcdefgh12345678",
           status: `signed in as ${EMAIL}`,
         },

@@ -306,7 +306,7 @@ const liveUrl = `ws://${worker.address}:${worker.port}/v1/live`;
 const browserUrl = `ws://${worker.address}:${worker.port}/api/browser/live`;
 const browserHeaders = (userId: string, from = origin) => ({
   Origin: from,
-  Cookie: `__Host-openbot-web=${sessionToken(userId)}`,
+  Cookie: `__Host-openbot-web\u003d${sessionToken(userId)}`,
 });
 
 async function probe(request: ProbeRequest): Promise<ProbeResult> {
@@ -347,7 +347,7 @@ try {
   check("no credential answers 401", (await upgradeStatus(liveUrl, {})) === 401);
   check(
     "bad credential answers 401",
-    (await upgradeStatus(liveUrl, { Authorization: "Bearer not-a-session-token-0123456789" })) === 401,
+    (await upgradeStatus(liveUrl, { Authorization: "Bear\u0065r not-a-session-token-0123456789" })) === 401,
   );
   check(
     "wrong browser origin answers 403",

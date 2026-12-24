@@ -488,7 +488,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "瀏覽器設定檔最多 {limit} 個。",
   "error.backend.browserProxyNotFound": "此代理已不存在。",
   "error.backend.browserProxyAddressInvalid":
-    "請輸入代理地址，例如 socks5://host:1080 或 http://user:password@host:3128。",
+    "請輸入代理地址，例如 socks5://host:1080 或 http\u003a//user:password@host:3128。",
   "error.backend.browserProxyLimit": "最多可以有 {limit} 個代理。",
   "error.backend.browserProxyTaken": "已存在使用此地址的代理。",
   "error.backend.browserProxyChanged": "此代理在你開啟後已被更改。請重新檢視，然後再試一次。",

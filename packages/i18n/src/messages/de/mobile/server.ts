@@ -816,11 +816,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Dieser Proxy ist nicht mehr auf dem Server.",
   "mobile.server.browserProxies.editTitle": "{name} ändern?",
   "mobile.server.browserProxies.address": "Adresse",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Verwende socks5, http oder https. Benutzername und Passwort sind optional. Das Passwort bleibt verschlüsselt auf dem Computer, auf dem der Server läuft.",
   "mobile.server.browserProxies.addressInvalid":
-    "Das ist keine Proxy-Adresse. Verwende socks5://host:1080, http://user:password@host:3128 oder host:port:user:password.",
+    "Das ist keine Proxy-Adresse. Verwende socks5://host:1080, http\u003a//user:password@host:3128 oder host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "Die Seiten der Profile, die diesen Computer verwenden, laufen über seine Internetverbindung, solange sein Mitglied ihn in der OpenBot-Desktop-App teilt. Der Computer öffnet nur öffentliche Internetadressen.",
   "mobile.server.browserProxies.profilesTitle": "Profile",

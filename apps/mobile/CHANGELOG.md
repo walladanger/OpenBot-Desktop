@@ -2908,7 +2908,7 @@ the [root changelog](../../CHANGELOG.md).
   sheet. Other files open in the share sheet, where you can save them to Files or open them in
   another app (#5227).
 - Manage the proxies of browser profiles in the mobile app. In Server settings > Browser profiles,
-  an owner or admin can add, change and delete a proxy, such as `socks5://user:password@host:1080`,
+  an owner or admin can add, change and delete a proxy, such as `socks5://host:1080`,
   and choose the proxy of each named profile, or Automatic. A saved password shows only as a mask.
   The list also shows the computers that members share from the desktop app, and shows when a proxy
   does not answer, refuses the sign-in, or when a computer is offline. Before a change closes open

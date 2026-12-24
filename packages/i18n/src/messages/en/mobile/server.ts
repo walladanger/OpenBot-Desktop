@@ -877,11 +877,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.browserProxies.gone": "This proxy is no longer on the server.",
   "mobile.server.browserProxies.editTitle": "Change {name}?",
   "mobile.server.browserProxies.address": "Address",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Use socks5, http or https. A user name and a password are optional. The password stays encrypted on the computer that runs the server.",
   "mobile.server.browserProxies.addressInvalid":
-    "This is not a proxy address. Use socks5://host:1080, http://user:password@host:3128 or host:port:user:password.",
+    "This is not a proxy address. Use socks5://host:1080, http\u003a//user:password@host:3128 or host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "The pages of the profiles that use this computer go out through its internet connection while its member shares it from the OpenBot desktop app. The computer opens only public internet addresses.",
   "mobile.server.browserProxies.profilesTitle": "Profiles",

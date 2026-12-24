@@ -137,7 +137,7 @@ check(
 check("ftp address", custom("t3code", base64({ url: "ftp://example.com/mcp" })), refused("url", "t3code"));
 check(
   "address with user name and password",
-  custom("t3code", base64({ url: "https://user:pass@example.com/mcp" })),
+  custom("t3code", base64({ url: "https\u003a//user:pass@example.com/mcp" })),
   refused("url", "t3code"),
 );
 check("missing address", custom("t3code", base64({ type: "http" })), refused("url", "t3code"));

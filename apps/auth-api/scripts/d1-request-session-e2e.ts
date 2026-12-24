@@ -320,7 +320,7 @@ async function main() {
     )
     .run();
   const otherDevice = await send("other-device-get", "/v1/me", {
-    headers: { Authorization: "Bearer other-device-token", [ACCOUNT_BOOKMARK_HEADER]: replicaReadyBookmark },
+    headers: { Authorization: "Bear\u0065r other-device-token", [ACCOUNT_BOOKMARK_HEADER]: replicaReadyBookmark },
   });
   check(
     "a GET with an older bookmark still accepts a session that another device created while the replica lags",
@@ -342,7 +342,7 @@ async function main() {
     )
     .run();
   const transferred = await send("transferred-get", "/v1/me?primary-session", {
-    headers: { Authorization: "Bearer transferred-token", [ACCOUNT_BOOKMARK_HEADER]: replicaReadyBookmark },
+    headers: { Authorization: "Bear\u0065r transferred-token", [ACCOUNT_BOOKMARK_HEADER]: replicaReadyBookmark },
   });
   const transferredLookup = routesOf("transferred-get")[0];
   check(

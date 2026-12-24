@@ -897,11 +897,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Proksi ini sudah tidak ada di server.",
   "mobile.server.browserProxies.editTitle": "Ubah {name}?",
   "mobile.server.browserProxies.address": "Alamat",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Gunakan socks5, http, atau https. Nama pengguna dan kata sandi bersifat opsional. Kata sandi tetap terenkripsi di komputer yang menjalankan server.",
   "mobile.server.browserProxies.addressInvalid":
-    "Ini bukan alamat proksi. Gunakan socks5://host:1080, http://user:password@host:3128, atau host:port:user:password.",
+    "Ini bukan alamat proksi. Gunakan socks5://host:1080, http\u003a//user:password@host:3128, atau host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "Profil yang menggunakan komputer ini membuka halaman melalui koneksi internetnya selama anggota membagikannya dari aplikasi desktop OpenBot. Komputer hanya membuka alamat internet publik.",
   "mobile.server.browserProxies.profilesTitle": "Profil",

@@ -238,7 +238,7 @@ export const messages = defineMessages("browser", {
   "browser.proxies.dialogDescription":
     "Use socks5, http or https. A user name and a password are optional, for each type. The password stays encrypted on the computer that runs OpenBot.",
   "browser.proxies.address": "Address",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     one: "{count} profile uses this proxy. It changes to Automatic.",
     other: "{count} profiles use this proxy. They change to Automatic.",

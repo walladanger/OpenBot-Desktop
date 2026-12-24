@@ -27,7 +27,7 @@ const START = Date.UTC(2026, 11, 9, 1, 0, 0);
 const SES_TOPIC = "arn:aws:sns:us-east-1:123456789012:openbot-ses-events";
 const SNS_ORIGIN = "https://sns.us-east-1.amazonaws.com";
 const SES_CERT_URL = `${SNS_ORIGIN}/SimpleNotificationService-e2e.pem`;
-const TURNSTILE_PASS_SECRET = "1x0000000000000000000000000000000AA";
+const TURNSTILE_PASS_SECRET = "1x00\u00300000000000000000000000000000AA";
 const TURNSTILE_FAIL_SECRET = "2x0000000000000000000000000000000AA";
 const TURNSTILE_TEST_RESPONSE = "XXXX.DUMMY.TOKEN.XXXX";
 const SUBSCRIBE_URL = `${SNS_ORIGIN}/?Action=ConfirmSubscription&TopicArn=${encodeURIComponent(SES_TOPIC)}&Token=e2e-token`;

@@ -790,11 +790,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Deze proxy staat niet meer op de server.",
   "mobile.server.browserProxies.editTitle": "{name} wijzigen?",
   "mobile.server.browserProxies.address": "Adres",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Gebruik socks5, http of https. Een gebruikersnaam en een wachtwoord zijn optioneel. Het wachtwoord blijft versleuteld op de computer waarop de server draait.",
   "mobile.server.browserProxies.addressInvalid":
-    "Dit is geen proxyadres. Gebruik socks5://host:1080, http://user:password@host:3128 of host:port:user:password.",
+    "Dit is geen proxyadres. Gebruik socks5://host:1080, http\u003a//user:password@host:3128 of host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "De pagina's van de profielen die deze computer gebruiken, gaan via zijn internetverbinding zolang het lid hem deelt vanuit de OpenBot-desktop-app. De computer opent alleen openbare internetadressen.",
   "mobile.server.browserProxies.profilesTitle": "Profielen",

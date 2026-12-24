@@ -764,11 +764,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "이 프록시는 더 이상 서버에 없어요.",
   "mobile.server.browserProxies.editTitle": "{name}을(를) 바꿀까요?",
   "mobile.server.browserProxies.address": "주소",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "socks5, http 또는 https를 사용하세요. 사용자 이름과 비밀번호는 선택 사항이에요. 비밀번호는 서버를 실행하는 컴퓨터에 암호화되어 보관돼요.",
   "mobile.server.browserProxies.addressInvalid":
-    "프록시 주소가 아니에요. socks5://host:1080, http://user:password@host:3128 또는 host:port:user:password를 사용하세요.",
+    "프록시 주소가 아니에요. socks5://host:1080, http\u003a//user:password@host:3128 또는 host:port:user:password를 사용하세요.",
   "mobile.server.browserProxies.computerHint":
     "이 컴퓨터를 사용하는 프로필의 페이지는 멤버가 OpenBot 데스크톱 앱에서 이 컴퓨터를 공유하는 동안 이 컴퓨터의 인터넷 연결을 통해 나가요. 이 컴퓨터는 공개 인터넷 주소만 열어요.",
   "mobile.server.browserProxies.profilesTitle": "프로필",

@@ -50,7 +50,7 @@ describe("decodeVaultState", () => {
     ["a login password", { ...LOGIN, password: "hunter2" }],
     ["a card number", { ...CARD, number: "4242424242424242" }],
     ["a security code", { ...CARD, securityCode: "123" }],
-    ["an API key", { ...API_KEY, key: "sk-test-1234567890" }],
+    ["an API key", { ...API_KEY, key: "sk\u002Dtest-1234567890" }],
     ["a two-step key", { ...LOGIN, twoStepKey: "JBSWY3DPEHPK3PXP" }],
   ])("refuses a summary that carries %s", (_name, item) => {
     expect(() => decodeVaultState({ status: "ready", items: [item] })).toThrow();

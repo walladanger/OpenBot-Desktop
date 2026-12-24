@@ -53,7 +53,7 @@ const server = createServer((request, response) => {
     return;
   }
   if (url.pathname === "/account" && request.method === "POST") {
-    response.writeHead(302, { "Set-Cookie": `session=${SESSION_VALUE}; Path=/; HttpOnly`, Location: "/code" });
+    response.writeHead(302, { "Set-Cookie": `session\u003d${SESSION_VALUE}; Path=/; HttpOnly`, Location: "/code" });
     response.end();
     return;
   }

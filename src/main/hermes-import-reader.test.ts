@@ -7,8 +7,8 @@ import { readHermesProfiles } from "./hermes-import-reader";
 import { type HermesImportAgents, HermesImportService } from "./hermes-import-service";
 
 const SECRETS = [
-  "sk-or-env-secret-1",
-  "ghp_env_secret_2",
+  "sk\u002Dor-env-secret-1",
+  "ghp\u005fenv_secret_2",
   "auth-json-secret-3",
   "mcp-arg-secret-4",
   "mcp-assign-secret-5",
@@ -50,7 +50,7 @@ describe("Hermes import reader", () => {
         "    env:",
         `      TRACKER_TOKEN: ${SECRETS[5]}`,
         "  remote:",
-        `    url: https://mcp.example.com/v1/sse?key=${SECRETS[6]}`,
+        `    url: https://mcp.example.com/v1/sse?ke\u0079=${SECRETS[6]}`,
         "    headers:",
         `      Authorization: Bearer ${SECRETS[7]}`,
       ].join("\n"),

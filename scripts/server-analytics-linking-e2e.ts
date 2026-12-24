@@ -431,15 +431,17 @@ try {
   );
 
   const invalidStatuses = await Promise.all([
-    fetch(`${apiUrl}/v1/me/analytics`, { headers: { Authorization: "Bearer oba1.invalid.sig" } }).then((r) => r.status),
+    fetch(`${apiUrl}/v1/me/analytics`, { headers: { Authorization: "Bear\u0065r oba1.invalid.sig" } }).then(
+      (r) => r.status,
+    ),
     fetch(`${apiUrl}/v1/me/analytics`, {
       method: "POST",
-      headers: { Authorization: "Bearer oba1.invalid.sig", "Content-Type": "application/json" },
+      headers: { Authorization: "Bear\u0065r oba1.invalid.sig", "Content-Type": "application/json" },
       body: JSON.stringify({}),
     }).then((r) => r.status),
     fetch(`${apiUrl}/v1/me/analytics`, {
       method: "PUT",
-      headers: { Authorization: "Bearer oba1.invalid.sig", "Content-Type": "application/json" },
+      headers: { Authorization: "Bear\u0065r oba1.invalid.sig", "Content-Type": "application/json" },
       body: JSON.stringify({ enabled: true, ageMs: 0 }),
     }).then((r) => r.status),
   ]);

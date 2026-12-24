@@ -521,7 +521,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "يمكن أن يكون لديك {limit} ملفات تعريف للمتصفح كحد أقصى.",
   "error.backend.browserProxyNotFound": "لم يعد هذا البروكسي موجودًا.",
   "error.backend.browserProxyAddressInvalid":
-    "اكتب عنوان بروكسي مثل socks5://host:1080 أو http://user:password@host:3128.",
+    "اكتب عنوان بروكسي مثل socks5://host:1080 أو http\u003a//user:password@host:3128.",
   "error.backend.browserProxyLimit": "يمكن أن يكون لديك {limit} بروكسي كحد أقصى.",
   "error.backend.browserProxyTaken": "يوجد بالفعل بروكسي بهذا العنوان.",
   "error.backend.browserProxyChanged": "تغيّر هذا البروكسي بعد أن فتحته. راجعه مرة أخرى، ثم حاول مجددًا.",

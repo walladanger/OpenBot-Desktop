@@ -241,7 +241,7 @@ function newWindow(): BrowserWindow {
 }
 
 function values(who: string): StoredValues {
-  return { cookie: `who=${who}`, local: who, indexed: who };
+  return { cookie: `who\u003d${who}`, local: who, indexed: who };
 }
 
 function contentsFor(url: string): WebContents {

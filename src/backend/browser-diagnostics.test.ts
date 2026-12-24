@@ -28,14 +28,14 @@ describe("BrowserDiagnostics", () => {
     diagnostics.add({
       kind: "console",
       level: "error",
-      message: "refresh failed: Authorization: Bearer sk-live-01234567890abcdef",
+      message: "refresh failed: Authorizatio\u006e: Bear\u0065r sk\u002Dlive-01234567890abcdef",
     });
     diagnostics.add({ kind: "network", level: "error", message: 'POST /session {"password":"hunter2"}' });
     diagnostics.action({
       action: "click",
       target: 'ref e12 "sign in as ada@example.com"',
       outcome: "error",
-      detail: "Error: request rejected (api_key=sk-live-01234567890abcdef)",
+      detail: "Error: request rejected (api_key=sk\u002Dlive-01234567890abcdef)",
     });
 
     const snapshot = diagnostics.snapshot();

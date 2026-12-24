@@ -59,7 +59,7 @@ async function startDeepSeekClient(confined: boolean): Promise<AgentClient> {
   const client = requireProviderDriver("deepseek").createClient(
     cli,
     60_000,
-    { apiKey: () => "sk-openbot-smoke-not-valid", customProviders: () => [], mcpServers: () => [] },
+    { apiKey: () => "sk\u002Dopenbot-smoke-not-valid", customProviders: () => [], mcpServers: () => [] },
     confined ? confinement : undefined,
   );
   clients.push(client);

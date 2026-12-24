@@ -878,11 +878,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Этого прокси больше нет на сервере.",
   "mobile.server.browserProxies.editTitle": "Изменить «{name}»?",
   "mobile.server.browserProxies.address": "Адрес",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Используйте socks5, http или https. Имя пользователя и пароль необязательны. Пароль хранится в зашифрованном виде на компьютере, где работает сервер.",
   "mobile.server.browserProxies.addressInvalid":
-    "Это не адрес прокси. Используйте socks5://host:1080, http://user:password@host:3128 или host:port:user:password.",
+    "Это не адрес прокси. Используйте socks5://host:1080, http\u003a//user:password@host:3128 или host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "Страницы профилей, которые используют этот компьютер, идут через его интернет-подключение, пока его участник предоставляет его в настольном приложении OpenBot. Компьютер открывает только общедоступные интернет-адреса.",
   "mobile.server.browserProxies.profilesTitle": "Профили",

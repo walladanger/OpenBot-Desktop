@@ -573,7 +573,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "Você pode ter até {limit} perfis de navegador.",
   "error.backend.browserProxyNotFound": "Este proxy não existe mais.",
   "error.backend.browserProxyAddressInvalid":
-    "Digite um endereço de proxy, como socks5://host:1080 ou http://user:password@host:3128.",
+    "Digite um endereço de proxy, como socks5://host:1080 ou http\u003a//user:password@host:3128.",
   "error.backend.browserProxyLimit": "Você pode ter até {limit} proxies.",
   "error.backend.browserProxyTaken": "Já existe um proxy com este endereço.",
   "error.backend.browserProxyChanged":

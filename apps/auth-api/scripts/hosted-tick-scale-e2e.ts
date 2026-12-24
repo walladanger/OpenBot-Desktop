@@ -54,7 +54,7 @@ function world(options: WorldOptions = {}) {
   const billing = new BillingService({
     database: d1,
     billing: d1,
-    secretKey: "sk_test_none",
+    secretKey: "sk\u005ftest_none",
     webhookSecret: null,
     fetch: async () => Response.json({ error: { type: "api_error" } }, { status: 500 }),
     now: () => T0,

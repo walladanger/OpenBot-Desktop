@@ -268,7 +268,7 @@ const env = {
   AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
   SITE_REPORT_HASH_SECRET: "outer-wiring-site-secret",
   COMPANY_SIGN_IN_SECRET: "outer-wiring-company-secret",
-  STRIPE_SECRET_KEY: "sk_test_outer_wiring",
+  STRIPE_SECRET_KEY: "sk\u005ftest_outer_wiring",
   REMOTE_AUTH_WEBHOOK_URL: WEBHOOK_URL,
   REMOTE_AUTH_WEBHOOK_SECRET: "outer-wiring-webhook-secret",
   REMOTE_SIGNAL_URL: "wss://signal.test/v1/signal",

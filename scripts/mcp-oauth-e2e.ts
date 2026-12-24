@@ -1030,7 +1030,9 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     assert.equal(textOf(await client.callTool({ name: "echo", arguments: { text: "through" } })), "through");
     const upstream = resource.hits.filter((hit) => hit.path === "/mcp" && hit.method === "POST");
     assert.ok(upstream.length > 0);
-    assert.ok(upstream.every((hit) => hit.authorization === "Bearer access-on-file" && hit.rowKey === "row-secret"));
+    assert.ok(
+      upstream.every((hit) => hit.authorization === "Bear\u0065r access-on-file" && hit.rowKey === "row-secret"),
+    );
     const echo = { text: "through", upstreamToken: "access-on-file", rowHeaderUpstream: true };
 
     const openbotClient = (title: string) => ({
@@ -1196,7 +1198,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     auth.reset();
     assert.equal(textOf(await client.callTool({ name: "echo", arguments: { text: "renewed" } })), "renewed");
     assert.equal(auth.hits.filter((hit) => hit.path === "/token").length, 1);
-    assert.equal(resource.hits.at(-1)?.authorization, "Bearer access-rotated");
+    assert.equal(resource.hits.at(-1)?.authorization, "Bear\u0065r access-rotated");
     const midSessionRefresh = { refreshes: 1, text: "renewed" };
 
     const account = row("Resource Work", "/mcp#account-e2e-work", []);

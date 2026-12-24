@@ -227,7 +227,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "ใช้ socks5, http หรือ https ชื่อผู้ใช้และรหัสผ่านไม่บังคับสำหรับทุกประเภท รหัสผ่านจะถูกเข้ารหัสไว้บนคอมพิวเตอร์ที่เรียกใช้ OpenBot",
   "browser.proxies.address": "ที่อยู่",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     other: "มี {count} โปรไฟล์ที่ใช้พร็อกซีนี้ โปรไฟล์เหล่านั้นจะเปลี่ยนเป็น “อัตโนมัติ”",
   },

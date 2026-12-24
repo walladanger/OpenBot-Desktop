@@ -148,7 +148,7 @@ async function browser(token: string, method: "GET" | "POST", path: string, body
   const response = await fetch(`${API}/api/browser/${path}`, {
     method,
     headers: {
-      Cookie: `__Host-openbot-web=${token}`,
+      Cookie: `__Host-openbot-web\u003d${token}`,
       ...(method === "GET" ? {} : { Origin: API, "X-OpenBot-Browser": "1", "Content-Type": "application/json" }),
       ...headers,
     },

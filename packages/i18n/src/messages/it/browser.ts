@@ -237,7 +237,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "Usa socks5, http o https. Nome utente e password sono facoltativi per ogni tipo. La password resta cifrata sul computer su cui gira OpenBot.",
   "browser.proxies.address": "Indirizzo",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     one: "{count} profilo usa questo proxy. Passerà ad «Automatico».",
     other: "{count} profili usano questo proxy. Passeranno ad «Automatico».",

@@ -794,11 +794,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "הפרוקסי הזה כבר לא נמצא בשרת.",
   "mobile.server.browserProxies.editTitle": "לשנות את {name}?",
   "mobile.server.browserProxies.address": "כתובת",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "אפשר להשתמש ב-socks5, ב-http או ב-https. שם משתמש וסיסמה הם אופציונליים. הסיסמה נשארת מוצפנת במחשב שמריץ את השרת.",
   "mobile.server.browserProxies.addressInvalid":
-    "זו לא כתובת פרוקסי. יש להשתמש ב-socks5://host:1080, ב-http://user:password@host:3128 או ב-host:port:user:password.",
+    "זו לא כתובת פרוקסי. יש להשתמש ב-socks5://host:1080, ב-http\u003a//user:password@host:3128 או ב-host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "הדפים של הפרופילים שמשתמשים במחשב הזה יוצאים דרך חיבור האינטרנט שלו כל עוד החבר שלו משתף אותו מאפליקציית שולחן העבודה של OpenBot. המחשב פותח רק כתובות אינטרנט ציבוריות.",
   "mobile.server.browserProxies.profilesTitle": "פרופילים",

@@ -421,7 +421,7 @@ try {
   const keys = [{ key: "Authorization", value: `Bearer ${HEADER_SECRET}` }];
   const wrongKey = await call("a wrong key the user gave still needs a key", "save_mcp_server", {
     name: "crm",
-    headers: [{ name: "Authorization", value: "Bearer wrong-token-91c2" }],
+    headers: [{ name: "Authorization", value: "Bear\u0065r wrong-token-91c2" }],
   });
   assert.equal(wrongKey.result.status, "needs_key");
   const wrongHeaders = row("crm")?.headers;

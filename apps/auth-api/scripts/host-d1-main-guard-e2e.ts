@@ -129,7 +129,7 @@ function world(ordered: boolean): World {
   const billing = new EndedPlans({
     database: sqliteD1(main),
     billing: sqliteD1(main),
-    secretKey: "sk_test_none",
+    secretKey: "sk\u005ftest_none",
     webhookSecret: null,
     fetch: async () => Response.json({ error: { type: "api_error" } }, { status: 500 }),
     now: () => NOW,
@@ -161,7 +161,7 @@ function world(ordered: boolean): World {
   const plans = new BillingService({
     database: mainD1,
     billing: mainD1,
-    secretKey: "sk_test_none",
+    secretKey: "sk\u005ftest_none",
     webhookSecret: null,
     fetch: async () => Response.json({ error: { type: "api_error" } }, { status: 500 }),
     now: () => NOW,

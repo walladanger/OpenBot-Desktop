@@ -15682,7 +15682,7 @@ All notable changes to OpenBot will be documented here. The project follows
   key for one year, and keeps only that key. The browser can fill the logins of that vault. You can
   also paste an access key that you made. The Proton Pass CLI needs a paid Proton plan.
 - Give a named browser profile its own proxy. In Server settings > Browser profiles, add a proxy
-  with one address, such as `socks5://user:password@host:1080` or `http://host:3128`, and choose it
+  with one address, such as `socks5://host:1080` or `http://host:3128`, and choose it
   in the Proxy menu of a profile. A user name and a password are optional, for SOCKS5 too. A
   profile without a proxy uses the proxy settings of the computer that runs OpenBot. A badge shows
   the proxy of each profile, and it shows when the proxy does not answer. OpenBot keeps the

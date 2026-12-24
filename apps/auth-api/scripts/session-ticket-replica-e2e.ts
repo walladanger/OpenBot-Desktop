@@ -340,7 +340,7 @@ function ticketRequest(
           "Content-Type": "application/json",
           Origin: API,
           "X-OpenBot-Browser": "1",
-          ...(token ? { Cookie: `__Host-openbot-web=${token}` } : {}),
+          ...(token ? { Cookie: `__Host-openbot-web\u003d${token}` } : {}),
         };
   if (bookmark) headers[ACCOUNT_BOOKMARK_HEADER] = bookmark;
   if (origin) headers.Origin = origin;
@@ -351,7 +351,7 @@ function sessionRequest(client: "me" | "browser", bookmark: string | null) {
   const headers: Record<string, string> = {
     ...(client === "me"
       ? { Authorization: `Bearer ${accountToken}` }
-      : { Cookie: `__Host-openbot-web=${accountToken}` }),
+      : { Cookie: `__Host-openbot-web\u003d${accountToken}` }),
     ...(bookmark ? { [ACCOUNT_BOOKMARK_HEADER]: bookmark } : {}),
   };
   return send(client === "me" ? "/v1/me" : "/api/browser/session", { headers });

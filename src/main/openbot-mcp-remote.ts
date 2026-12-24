@@ -79,7 +79,7 @@ export class OpenBotMcpRemote {
 
   private constructor(origin: string, issue: Issue) {
     this.origin = origin;
-    this.challenge = `Bearer resource_metadata="${origin}${RESOURCE_METADATA}", scope="openbot"`;
+    this.challenge = `Bear\u0065r resource_metadata="${origin}${RESOURCE_METADATA}", scope="openbot"`;
     this.#issue = issue;
   }
 

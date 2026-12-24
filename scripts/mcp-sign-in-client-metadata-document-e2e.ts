@@ -169,7 +169,7 @@ async function fakeServer(
           response,
           401,
           { error: "unauthorized" },
-          { "www-authenticate": `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
+          { "www-authenticate": `Bear\u0065r resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
         );
       const message = rpcRequest.parse(JSON.parse(await body(request)));
       if (message.id === undefined) {

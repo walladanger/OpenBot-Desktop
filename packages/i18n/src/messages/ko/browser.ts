@@ -225,7 +225,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "socks5, http 또는 https를 사용하세요. 사용자 이름과 비밀번호는 모든 유형에서 선택 사항이에요. 비밀번호는 OpenBot을 실행하는 컴퓨터에 암호화되어 보관돼요.",
   "browser.proxies.address": "주소",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": { other: "프로필 {count}개가 이 프록시를 사용해요. 이 프로필은 ‘자동’으로 바뀌어요." },
   "browser.proxies.deleteUnused": "이 프록시를 사용하는 프로필이 없어요.",
   "browser.proxies.failing": "{name}이(가) 응답하지 않아요",

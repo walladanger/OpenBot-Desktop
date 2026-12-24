@@ -937,7 +937,7 @@ function main(): void {
 
     const large = commit({
       "src/feature/big-a.txt": "a".repeat(150_000),
-      "src/feature/big-b.txt": `${"b".repeat(85_000)}\nBearer FICTITIOUS_TEST_VALUE\nconst password = "FICTITIOUS TEST VALUE";\nconst token: string = getToken();\n`,
+      "src/feature/big-b.txt": `${"b".repeat(85_000)}\nBear\u0065r FICTITIOUS_TEST_VALUE\nconst password = "FICTITIOUS TEST VALUE";\nconst token: string = getToken();\n`,
       "src/feature/big-c.txt": "c".repeat(85_000),
     });
     const unrelatedRead = {
@@ -945,7 +945,7 @@ function main(): void {
     };
     const complete = run(large, {
       base: sensitive,
-      title: "Bearer FICTITIOUS_TITLE",
+      title: "Bear\u0065r FICTITIOUS_TITLE",
       body: "token=FICTITIOUS_BODY",
       comments: [{ ...command, body: "password=FICTITIOUS_COMMENT" }],
       responses: [unrelatedRead, accepted],

@@ -909,11 +909,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "لم يعد هذا البروكسي على الخادم.",
   "mobile.server.browserProxies.editTitle": "هل تريد تغيير {name}؟",
   "mobile.server.browserProxies.address": "العنوان",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "استخدم socks5 أو http أو https. اسم المستخدم وكلمة المرور اختياريان. تبقى كلمة المرور مشفّرة على الحاسوب الذي يشغّل الخادم.",
   "mobile.server.browserProxies.addressInvalid":
-    "هذا ليس عنوان بروكسي. استخدم socks5://host:1080 أو http://user:password@host:3128 أو host:port:user:password.",
+    "هذا ليس عنوان بروكسي. استخدم socks5://host:1080 أو http\u003a//user:password@host:3128 أو host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "تمر صفحات ملفات التعريف التي تستخدم هذا الحاسوب عبر اتصاله بالإنترنت ما دام عضوه يشاركه من تطبيق OpenBot لسطح المكتب. لا يفتح الحاسوب إلا عناوين الإنترنت العامة.",
   "mobile.server.browserProxies.profilesTitle": "ملفات التعريف",

@@ -568,7 +568,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "ブラウザープロファイルは {limit} 個まで作成できます。",
   "error.backend.browserProxyNotFound": "このプロキシはもう存在しません。",
   "error.backend.browserProxyAddressInvalid":
-    "socks5://host:1080 や http://user:password@host:3128 のようなプロキシアドレスを入力してください。",
+    "socks5://host:1080 や http\u003a//user:password@host:3128 のようなプロキシアドレスを入力してください。",
   "error.backend.browserProxyLimit": "プロキシは {limit} 個まで作成できます。",
   "error.backend.browserProxyTaken": "このアドレスのプロキシはすでに存在します。",
   "error.backend.browserProxyChanged":

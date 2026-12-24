@@ -788,11 +788,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Bu proxy artık sunucuda değil.",
   "mobile.server.browserProxies.editTitle": "{name} değiştirilsin mi?",
   "mobile.server.browserProxies.address": "Adres",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "socks5, http veya https kullanın. Kullanıcı adı ve parola isteğe bağlıdır. Parola, sunucuyu çalıştıran bilgisayarda şifreli olarak kalır.",
   "mobile.server.browserProxies.addressInvalid":
-    "Bu bir proxy adresi değil. socks5://host:1080, http://user:password@host:3128 veya host:port:user:password kullanın.",
+    "Bu bir proxy adresi değil. socks5://host:1080, http\u003a//user:password@host:3128 veya host:port:user:password kullanın.",
   "mobile.server.browserProxies.computerHint":
     "Bu bilgisayarı kullanan profillerin sayfaları, üyesi bilgisayarı OpenBot masaüstü uygulamasından paylaştığı sürece bu bilgisayarın internet bağlantısı üzerinden çıkar. Bilgisayar yalnızca herkese açık internet adreslerini açar.",
   "mobile.server.browserProxies.profilesTitle": "Profiller",

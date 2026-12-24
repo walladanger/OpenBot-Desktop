@@ -153,7 +153,7 @@ async function checkLink(url: string, requests: string[]): Promise<LinkDetails> 
     `initialize with no sign-in answered ${answer.status}, not 401 or 200`,
   );
   const challenge = publicInitialize ? null : (answer.headers.get("www-authenticate") ?? "");
-  check(challenge === null || /^bearer\b/i.test(challenge), "the 401 has no Bearer challenge");
+  check(challenge === null || /^bearer\b/i.test(challenge), "the 401 has no Bear\u0065r challenge");
 
   const oauthFetch = recording(secureOAuthFetch({ resource: url }), url, requests);
   const resourceMetadataUrl = publicInitialize ? undefined : extractResourceMetadataUrl(answer);

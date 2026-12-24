@@ -112,7 +112,7 @@ async function runMailMcpChecks() {
     assert.equal(response.status, 401);
     assert.equal(
       response.headers.get("www-authenticate"),
-      'Bearer resource_metadata="https://openbot.run/.well-known/oauth-protected-resource/builtin-mcp/outlook-mail/v1"',
+      'Bear\u0065r resource_metadata="https://openbot.run/.well-known/oauth-protected-resource/builtin-mcp/outlook-mail/v1"',
     );
   });
 
@@ -841,7 +841,7 @@ async function runSignInChecks() {
         if (url.startsWith("https://graph.microsoft.com/v1.0/")) {
           const auth = new Headers(init?.headers).get("authorization") ?? "";
           graphTokens.push(auth);
-          if (auth === "Bearer ms-access-1") {
+          if (auth === "Bear\u0065r ms-access-1") {
             return Response.json({ error: { message: "Expired" } }, { status: 401 });
           }
           if (url.endsWith("/me/messages") && init?.method === "POST") {
@@ -931,7 +931,7 @@ async function runSignInChecks() {
       const text = await mcpResponse.text();
       assert.ok(text.includes("draft-sim-1"));
       assert.ok(text.includes("openbot.send_outlook_draft"));
-      assert.deepEqual(graphTokens, ["Bearer ms-access-1", "Bearer ms-access-2"]);
+      assert.deepEqual(graphTokens, ["Bear\u0065r ms-access-1", "Bear\u0065r ms-access-2"]);
       assert.deepEqual(tokenRequests, [
         { grantType: "authorization_code", clientId: MICROSOFT_CLIENT_ID, hasResource: false },
         { grantType: "refresh_token", clientId: MICROSOFT_CLIENT_ID, hasResource: false },

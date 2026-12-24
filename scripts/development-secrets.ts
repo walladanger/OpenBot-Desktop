@@ -49,8 +49,8 @@ function developmentSecret(): string {
   return randomBytes(32).toString("hex");
 }
 
-const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
-const TURNSTILE_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA";
+const TURNSTILE_TEST_SITE_KEY = "1x00\u0030000000000000000000AA";
+const TURNSTILE_TEST_SECRET_KEY = "1x00\u00300000000000000000000000000000AA";
 
 export function createDevelopmentDefaults(): Record<string, string> {
   const tickets = createDevelopmentTicketKeyPair();

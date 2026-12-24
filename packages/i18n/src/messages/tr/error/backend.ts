@@ -541,7 +541,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "En fazla {limit} tarayıcı profiliniz olabilir.",
   "error.backend.browserProxyNotFound": "Bu proxy artık yok.",
   "error.backend.browserProxyAddressInvalid":
-    "socks5://host:1080 veya http://user:password@host:3128 gibi bir proxy adresi yazın.",
+    "socks5://host:1080 veya http\u003a//user:password@host:3128 gibi bir proxy adresi yazın.",
   "error.backend.browserProxyLimit": "En fazla {limit} proxy'niz olabilir.",
   "error.backend.browserProxyTaken": "Bu adrese sahip bir proxy zaten var.",
   "error.backend.browserProxyChanged": "Bu proxy siz açtıktan sonra değişti. Yeniden kontrol edip tekrar deneyin.",

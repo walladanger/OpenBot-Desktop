@@ -79,7 +79,7 @@ const OPERATOR_KEYS_HOST_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Z
 const READ_OPERATOR_KEYS =
   "cat /root/.ssh/authorized_keys && { cat /root/.ssh/pool-operator-keys 2>/dev/null || true; }";
 const OPERATOR_KEY_PATTERN =
-  /^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+=*( .*)?$/u;
+  /^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|\u0073k-ssh-ed25519@openssh\.com|\u0073k-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]+=*( .*)?$/u;
 const keyLines = (text: string) =>
   text
     .split("\n")

@@ -788,11 +788,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "このプロキシはサーバーにありません。",
   "mobile.server.browserProxies.editTitle": "{name} を変更しますか？",
   "mobile.server.browserProxies.address": "アドレス",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "socks5、http、https を使用できます。ユーザー名とパスワードは任意です。パスワードはサーバーを実行しているコンピューターに暗号化して保存されます。",
   "mobile.server.browserProxies.addressInvalid":
-    "プロキシのアドレスではありません。socks5://host:1080、http://user:password@host:3128、または host:port:user:password を使用してください。",
+    "プロキシのアドレスではありません。socks5://host:1080、http\u003a//user:password@host:3128、または host:port:user:password を使用してください。",
   "mobile.server.browserProxies.computerHint":
     "このコンピュータを使用するプロファイルのページは、メンバーが OpenBot デスクトップアプリで共有している間、このコンピュータのインターネット接続を通じて送信されます。このコンピュータは公開インターネット上のアドレスだけを開きます。",
   "mobile.server.browserProxies.profilesTitle": "プロファイル",

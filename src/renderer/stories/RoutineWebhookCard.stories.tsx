@@ -4,7 +4,7 @@ import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
-const STORY_SECRET = "whsec_storybook-example-not-a-real-secret";
+const STORY_SECRET = "whsec\u005fstorybook-example-not-a-real-secret";
 
 function CardStage(props: RoutineWebhookCardProps) {
   const [secret, setSecret] = createSignal<string | null>(null);

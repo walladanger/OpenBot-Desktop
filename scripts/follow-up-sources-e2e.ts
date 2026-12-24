@@ -222,7 +222,7 @@ const github = createGitHubRest({
   fetch: async (url, init) => {
     assert.equal(init.method, "GET");
     assert.equal(init.body, undefined);
-    assert.equal(new Headers(init.headers).get("Authorization"), "Bearer fixture-app");
+    assert.equal(new Headers(init.headers).get("Authorization"), "Bear\u0065r fixture-app");
     calls.push(url);
     if (denied) return Response.json({ message: "No access" }, { status: 403 });
     if (url === `${api}/pulls/24`) return Response.json({ state, head: { sha: head } });

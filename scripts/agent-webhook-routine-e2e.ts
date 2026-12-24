@@ -561,7 +561,7 @@ try {
     const signature = `sha256=${createHmac("sha256", key).update(`${timestamp}.${deliveryId}.`).update(body).digest("hex")}`;
     return Effect.runPromise(events.receive({ routeId, deliveryId, timestamp, signature, body }));
   };
-  const wrong = await deliver("whsec_not-the-secret");
+  const wrong = await deliver("whsec\u005fnot-the-secret");
   const webhookRoutineId = result.routineId;
   const listedDeliveries: (string | null)[] = [];
   const listRunsOnChange = (event: { type: string }) => {

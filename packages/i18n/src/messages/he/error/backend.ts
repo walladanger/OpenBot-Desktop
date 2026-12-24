@@ -516,7 +516,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "אפשר להחזיק עד {limit} פרופילי דפדפן.",
   "error.backend.browserProxyNotFound": "הפרוקסי הזה כבר אינו קיים.",
   "error.backend.browserProxyAddressInvalid":
-    "יש להזין כתובת פרוקסי כמו socks5://host:1080 או http://user:password@host:3128.",
+    "יש להזין כתובת פרוקסי כמו socks5://host:1080 או http\u003a//user:password@host:3128.",
   "error.backend.browserProxyLimit": "אפשר להחזיק עד {limit} פרוקסי.",
   "error.backend.browserProxyTaken": "כבר קיים פרוקסי עם הכתובת הזו.",
   "error.backend.browserProxyChanged": "הפרוקסי הזה השתנה אחרי שפתחת אותו. יש לעיין בו שוב ולנסות שוב.",

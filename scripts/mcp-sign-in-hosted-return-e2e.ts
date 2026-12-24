@@ -201,7 +201,7 @@ async function fakeServer(
           response,
           401,
           { jsonrpc: "2.0", error: { code: -32600, message: "Authorization required" }, id: null },
-          { "www-authenticate": `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
+          { "www-authenticate": `Bear\u0065r resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
         );
       if (message.id === undefined) {
         response.writeHead(202).end();

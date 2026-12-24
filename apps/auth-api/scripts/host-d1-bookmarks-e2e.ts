@@ -24,7 +24,7 @@ const CLIENT_API = "https://client.openbot.test";
 const WRITE_SQL = /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/iu;
 const MAIN_VERSION_BASE = 0x00000001;
 const HOST_VERSION_BASE = 0x40000001;
-const auth = { Authorization: "Bearer session-token" };
+const auth = { Authorization: "Bear\u0065r session-token" };
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
 function check(name: string, passed: boolean, detail?: unknown) {

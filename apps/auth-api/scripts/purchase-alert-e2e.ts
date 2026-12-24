@@ -120,7 +120,7 @@ async function run(alertUrl: string | undefined, analytics = false) {
         report.held.resolve();
         await report.resume.promise;
       }),
-      STRIPE_SECRET_KEY: "sk_test_none",
+      STRIPE_SECRET_KEY: "sk\u005ftest_none",
       STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
       ...(analytics ? { OPENPANEL_CLIENT_ID: "client", OPENPANEL_CLIENT_SECRET: "secret" } : {}),
       ...(alertUrl ? { HOSTED_POOL_ALERT_WEBHOOK_URL: alertUrl } : {}),

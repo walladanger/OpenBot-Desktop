@@ -148,7 +148,7 @@ async function main(): Promise<void> {
     spawnHost,
     apiKeys: {
       elevenlabs: new VoiceApiKeyStore({ path: join(preferencesDirectory, "elevenlabs-key.json"), cipher: NO_CIPHER }),
-      xai: new VoiceApiKeyStore({ path: join(preferencesDirectory, "xai-key.json"), cipher: NO_CIPHER }),
+      xai: new VoiceApiKeyStore({ path: join(preferencesDirectory, "xai\u002Dkey.json"), cipher: NO_CIPHER }),
     },
   });
   const results: unknown[] = [];

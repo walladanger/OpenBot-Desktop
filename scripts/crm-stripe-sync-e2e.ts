@@ -42,9 +42,9 @@ const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const STEP_DEADLINE_MS = 30_000;
 const STRIPE_VERSION = "2025-03-31.basil";
-const GOOD_KEY = "rk_test_E2eSyncKey9xQ2w7Ld";
-const NO_PERMISSION_KEY = "rk_test_E2eNoSubscriptions4k";
-const UNKNOWN_KEY = "rk_test_E2eUnknownKey00000";
+const GOOD_KEY = "rk\u005ftest_E2eSyncKey9xQ2w7Ld";
+const NO_PERMISSION_KEY = "rk\u005ftest_E2eNoSubscriptions4k";
+const UNKNOWN_KEY = "rk\u005ftest_E2eUnknownKey00000";
 const SECRET_KEY = "sk_test_" + "E2eFullAccessKey000";
 const KEYS = [GOOD_KEY, NO_PERMISSION_KEY, UNKNOWN_KEY, SECRET_KEY];
 

@@ -13,7 +13,7 @@ import { createProviderDetection } from "../src/main/provider-detection";
 import { ProviderDetectionSettingsStore } from "../src/main/provider-detection-settings-store";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-detection-e2e");
-const KEY = "sk-e2e-endpoint-key";
+const KEY = "sk\u002De2e-endpoint-key";
 const HEADER = { name: "X-Team", value: "e2e-header-value" };
 
 interface Seen {

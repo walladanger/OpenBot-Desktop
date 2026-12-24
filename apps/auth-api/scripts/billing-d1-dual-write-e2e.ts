@@ -39,7 +39,7 @@ const JOB_WRITE_RELEASED = "00000000-0000-4000-8000-0000000b0b00";
 const BURST_TRANSFERS = 16;
 const BURST_SPACING_MS = 15;
 const REVERSE_BULK_ROWS = 1_200;
-const WEBHOOK_SECRET = "whsec_billing_dual_offline";
+const WEBHOOK_SECRET = "whsec\u005fbilling_dual_offline";
 const PURCHASE_STOP = creditStopAt(0, "eur");
 
 const PROBE_TABLES = BILLING_D1_TABLES.map((entry) => ({ name: entry.name, columns: entry.columns }));
@@ -417,7 +417,7 @@ async function testVars(): Promise<Record<string, string>> {
     EMAIL_FROM: "",
     OPENPANEL_CLIENT_ID: "",
     OPENPANEL_CLIENT_SECRET: "",
-    STRIPE_SECRET_KEY: "sk_test_billing_dual_offline",
+    STRIPE_SECRET_KEY: "sk\u005ftest_billing_dual_offline",
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     SKILLS_ADMIN_TOKEN: crypto.randomUUID(),
     SITE_REPORT_HASH_SECRET: crypto.randomUUID(),

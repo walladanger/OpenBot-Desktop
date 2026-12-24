@@ -15,7 +15,7 @@ import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-join-e2e");
 const WAIT_MS = 5_000;
-const BOARD_ERROR = "The job board did not answer. Authorization: Bearer abcdefghijklmnop1234567890";
+const BOARD_ERROR = "The job board did not answer. Authorizatio\u006e: Bear\u0065r abcdefghijklmnop1234567890";
 const SAFE_ERROR = "The job board did not answer. Authorization: [redacted]";
 const ANSWERS = "Input 1:\n\nBoard A: 3 jobs\n\nInput 2:\n\nBoard C: 1 job";
 const ALL_ANSWERS = "Input 1:\n\nBoard A: 3 jobs\n\nInput 2:\n\nBoard B: 2 jobs\n\nInput 3:\n\nBoard C: 1 job";

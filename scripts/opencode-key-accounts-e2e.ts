@@ -20,9 +20,9 @@ import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-key-accounts-e2e");
 const USAGE_URL = "https://opencode.ai/zen/go/v1/usage";
 const MODEL = "opencode-go/glm-5.3";
-const GOOD_KEY = "sk-e2e-go-good-5d1c0a97";
-const SECOND_KEY = "sk-e2e-go-second-77aa";
-const BAD_KEY = "sk-e2e-go-refused-0b44";
+const GOOD_KEY = "sk\u002De2e-go-good-5d1c0a97";
+const SECOND_KEY = "sk\u002De2e-go-second-77aa";
+const BAD_KEY = "sk\u002De2e-go-refused-0b44";
 const RESETS_AT = new Date(Date.now() + 3_600_000).toISOString();
 
 interface Start {

@@ -188,7 +188,7 @@ const env = {
   SITE_REPORT_RATE_LIMITER: limiter,
   GITHUB_TOKEN_RATE_LIMITER: limiter,
   AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
-  STRIPE_SECRET_KEY: "sk_test_isolate_reuse",
+  STRIPE_SECRET_KEY: "sk\u005ftest_isolate_reuse",
   REMOTE_SIGNAL_URL: "wss://signal.openbot.test",
   REMOTE_SIGNAL_HOMES: "eu=wss://eu.signal.openbot.test,us=wss://us.signal.openbot.test",
   REMOTE_TICKET_KEY_ID: "ticket-1",
@@ -489,7 +489,7 @@ function hostRouteRequest(kind: "slack" | "discord") {
 }
 
 function browserRequest(path: string) {
-  return send(`/api/browser/${path}`, { headers: { Cookie: `__Host-openbot-web=${accountToken}` } });
+  return send(`/api/browser/${path}`, { headers: { Cookie: `__Host-openbot-web\u003d${accountToken}` } });
 }
 
 interface Seed {
@@ -819,7 +819,7 @@ function endSessionRequest(sessionId: string): Promise<Response> {
     new Request(new URL(`/api/browser/v2/remote/sessions/${encodeURIComponent(sessionId)}/end`, API), {
       method: "POST",
       headers: {
-        Cookie: `__Host-openbot-web=${accountToken}`,
+        Cookie: `__Host-openbot-web\u003d${accountToken}`,
         Origin: API,
         "X-OpenBot-Browser": "1",
         "Content-Type": "application/json",

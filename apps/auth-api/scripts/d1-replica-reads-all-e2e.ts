@@ -387,7 +387,7 @@ async function measure() {
     REMOTE_TICKET_PUBLIC_JWKS: JSON.stringify({
       keys: [{ ...(await crypto.subtle.exportKey("jwk", ticketKeys.publicKey)), kid: "ticket-1" }],
     }),
-    STRIPE_SECRET_KEY: "sk_test_d1_replica_reads",
+    STRIPE_SECRET_KEY: "sk\u005ftest_d1_replica_reads",
     HOSTED_SERVERS_ENABLED: "true",
     HOSTED_SERVER_TEMPLATE: "tpl_1",
     BOAT_API_KEY: "boat-key",

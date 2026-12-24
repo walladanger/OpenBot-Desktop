@@ -233,7 +233,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "請使用 socks5、http 或 https。使用者名稱和密碼對每種型別都是可選的。密碼會加密儲存在執行 OpenBot 的電腦上。",
   "browser.proxies.address": "地址",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": { other: "{count} 個設定檔正在使用此代理。它們會改為「自動」。" },
   "browser.proxies.deleteUnused": "沒有設定檔使用此代理。",
   "browser.proxies.failing": "{name} 沒有響應",

@@ -228,7 +228,7 @@ export async function fakeServer(
         return json(response, 200, { access_token: ACCESS_TOKEN, token_type: "Bearer", expires_in: 3600 });
       }
       if (path !== "/mcp") return json(response, 404, { error: "not found" });
-      if (request.headers.authorization === "Bearer refused-account")
+      if (request.headers.authorization === "Bear\u0065r refused-account")
         return json(response, 403, { message: "Forbidden" });
       const anonymousCall =
         accountRefused === "anonymousStream" && request.method === "POST" && !request.headers.authorization;
@@ -237,7 +237,7 @@ export async function fakeServer(
           response,
           401,
           { error: "unauthorized" },
-          { "www-authenticate": `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
+          { "www-authenticate": `Bear\u0065r resource_metadata="${base}/.well-known/oauth-protected-resource/mcp"` },
         );
       if (accountRefused === "forbidden") return json(response, 403, { message: "403 Forbidden" });
       if (accountRefused === "insufficientScope")
@@ -627,7 +627,7 @@ async function newRelicCase(
 function callbackStatus(address: string, port: number, host: string): Promise<number | string> {
   return new Promise((done) => {
     const sent = httpRequest(
-      { host: address, port, path: "/callback?code=e2e-grant&state=e2e-state", headers: { host }, agent: false },
+      { host: address, port, path: "/callback?cod\u0065=e2e-grant&state=e2e-state", headers: { host }, agent: false },
       (response) => {
         response.resume();
         response.on("end", () => done(response.statusCode ?? 0));

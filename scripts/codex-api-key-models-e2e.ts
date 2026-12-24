@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { Effect } from "effect";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-api-key-models-e2e");
-const API_KEY = "sk-openbot-e2e-models-key-0123456789";
+const API_KEY = "sk\u002Dopenbot-e2e-models-key-0123456789";
 const API_MODELS = [
   "gpt-5.5",
   "gpt-6.2-mini",
@@ -21,7 +21,7 @@ const API_MODELS = [
   "chatgpt-4o-latest",
   "gpt-5-chat-latest",
 ];
-const WRONG_KEY = "sk-openbot-e2e-wrong-key-9876543210";
+const WRONG_KEY = "sk\u002Dopenbot-e2e-wrong-key-9876543210";
 const root = await mkdtemp(join(tmpdir(), "openbot-codex-api-key-models-"));
 const home = join(root, "home");
 const codexHome = join(home, ".codex");

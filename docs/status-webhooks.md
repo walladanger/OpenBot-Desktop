@@ -15,8 +15,8 @@ The subscriptions are in the `STATUS_WEBHOOKS` repository secret, as one JSON li
 ```json
 [
   { "id": "oncall", "url": "https://example.com/hooks/status", "secret": "<at least 32 characters>" },
-  { "id": "team-slack", "url": "https://hooks.slack.com/services/…", "format": "slack" },
-  { "id": "ops-discord", "url": "https://discord.com/api/webhooks/…", "format": "discord", "events": ["incident.created", "service.changed"] }
+  { "id": "team-slack", "url": "https://hooks.slack.com/services/<id>/<token>/<secret>", "format": "slack" },
+  { "id": "ops-discord", "url": "https://discord.com/api/webhooks/<id>/<token>", "format": "discord", "events": ["incident.created", "service.changed"] }
 ]
 ```
 

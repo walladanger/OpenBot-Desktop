@@ -555,7 +555,7 @@ export const messages = {
   "error.backend.browserProfileLimit": "Можно создать не более {limit} профилей браузера.",
   "error.backend.browserProxyNotFound": "Этот прокси больше не существует.",
   "error.backend.browserProxyAddressInvalid":
-    "Введите адрес прокси, например socks5://host:1080 или http://user:password@host:3128.",
+    "Введите адрес прокси, например socks5://host:1080 или http\u003a//user:password@host:3128.",
   "error.backend.browserProxyLimit": "Можно создать не более {limit} прокси.",
   "error.backend.browserProxyTaken": "Прокси с этим адресом уже существует.",
   "error.backend.browserProxyChanged":

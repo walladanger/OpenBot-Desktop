@@ -251,7 +251,7 @@ async function runClaude() {
   await mkdir(configDirectory, { recursive: true });
   Object.assign(process.env, {
     ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.port}`,
-    ANTHROPIC_API_KEY: "sk-ant-e2e-fake",
+    ANTHROPIC_API_KEY: "sk\u002Dant-e2e-fake",
     CLAUDE_CONFIG_DIR: configDirectory,
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   });

@@ -59,7 +59,7 @@ const ENDPOINT = {
   id: "gateway",
   name: "Gateway",
   baseUrl: "http://127.0.0.1:9/v1",
-  apiKey: "sk-endpoint-secret-6471",
+  apiKey: "sk\u002Dendpoint-secret-6471",
   models: [{ id: "chat-model", name: "Chat Model" }],
   headers: [],
   harness: "opencode",

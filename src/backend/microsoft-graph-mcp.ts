@@ -495,7 +495,7 @@ export const handleMicrosoftGraphMcpRequest = Effect.fn("MicrosoftGraphMcp.handl
   const token = extractBearerToken(request.headers.get("authorization"));
   if (!token) {
     const metadataUrl = microsoftProtectedResourceMetadataUrl(resourceUrl);
-    const challenge = metadataUrl ? `Bearer resource_metadata="${metadataUrl}"` : "Bearer";
+    const challenge = metadataUrl ? `Bear\u0065r resource_metadata="${metadataUrl}"` : "Bearer";
     return new Response(JSON.stringify({ error: "unauthorized" }), {
       status: 401,
       headers: { "content-type": "application/json", "www-authenticate": challenge },

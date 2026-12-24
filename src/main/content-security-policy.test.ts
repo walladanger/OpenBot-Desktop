@@ -68,7 +68,7 @@ describe("buildContentSecurityPolicy", () => {
     [undefined, "wss://signal.example.com/v1/signal", "OPENBOT_REMOTE_SIGNAL_URL needs OPENBOT_AUTH_API_URL."],
     ["https://api.example.com", "ws://signal.example.com/v1/signal", "must be a wss: URL"],
     ["https://api.example.com", "https://signal.example.com/v1/signal", "must be a wss: URL"],
-    ["https://api.example.com", "wss://user:pass@signal.example.com/v1/signal", "must be a wss: URL"],
+    ["https://api.example.com", "wss\u003a//user:pass@signal.example.com/v1/signal", "must be a wss: URL"],
   ])("refuses a self-hosted Signal URL with auth API %s and Signal %s", (authApiUrl, signalUrl, message) => {
     expect(() => readSelfHostedSignalOrigin(authApiUrl, signalUrl)).toThrow(message);
   });

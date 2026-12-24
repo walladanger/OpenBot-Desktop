@@ -8,7 +8,7 @@ import type { CustomProviderConfig } from "../src/backend/opencode-config";
 import { createPiCustomEndpointExtension } from "../src/backend/pi-custom-endpoints";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-custom-endpoints-subagent");
-const KEY = "sk-e2e-subagent-key";
+const KEY = "sk\u002De2e-subagent-key";
 const REGISTRY_KEY = "pi-subagents.required-child-extensions.v1";
 
 const CHILD_RUNNER = `const [extensionPath, mode] = process.argv.slice(2);

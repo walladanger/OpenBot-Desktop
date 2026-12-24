@@ -500,7 +500,7 @@ class Account {
     const response = await fetch(`${this.api}/api/browser/${path}`, {
       method,
       headers: {
-        Cookie: `__Host-openbot-web=${token}`,
+        Cookie: `__Host-openbot-web\u003d${token}`,
         ...(method === "GET" ? {} : { Origin: this.api, "X-OpenBot-Browser": "1", "Content-Type": "application/json" }),
         ...headers,
       },

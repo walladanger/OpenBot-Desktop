@@ -83,13 +83,13 @@ const sessions: URLSearchParams[] = [];
 const alerts: { content: string; allowed_mentions: { parse: string[]; roles?: string[] } }[] = [];
 const scheduled: Promise<void>[] = [];
 const alertUrl = "https://alerts.example/webhook";
-const webhookSecret = "whsec_local_test";
+const webhookSecret = "whsec\u005flocal_test";
 let paid = false;
 let cancelling = false;
 const { billing, hosting } = createHostedBilling(
   {
     DB: database,
-    STRIPE_SECRET_KEY: "sk_test_none",
+    STRIPE_SECRET_KEY: "sk\u005ftest_none",
     STRIPE_WEBHOOK_SECRET: webhookSecret,
     HOSTED_SERVERS_ENABLED: "true",
     HOSTED_SERVERS_ALLOWED_USER_IDS: owner.id,

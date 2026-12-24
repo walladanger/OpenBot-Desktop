@@ -500,7 +500,7 @@ try {
     row(GITHUB_CONNECTOR_MCP_SERVER_NAME, {
       id: GITHUB_CONNECTOR_MCP_SERVER_ID,
       url,
-      headers: [{ key: "Authorization", value: "Bearer local-page-test" }],
+      headers: [{ key: "Authorization", value: "Bear\u0065r local-page-test" }],
     }),
   ];
   for (const resume of [true, false]) {

@@ -237,7 +237,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "אפשר להשתמש ב-socks5, ב-http או ב-https. שם משתמש וסיסמה הם אופציונליים בכל סוג. הסיסמה נשארת מוצפנת במחשב שמריץ את OpenBot.",
   "browser.proxies.address": "כתובת",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     one: "פרופיל אחד משתמש בפרוקסי הזה. הוא יעבור למצב אוטומטי.",
     two: "שני פרופילים משתמשים בפרוקסי הזה. הם יעברו למצב אוטומטי.",

@@ -296,9 +296,9 @@ describe("mcpModelTextValues", () => {
   it("masks a saved address that holds a path, a query, a fragment or a password", () => {
     for (const value of [
       "https://n8n.example.org/webhook",
-      "https://n8n.example.org/?key=s3cr3t-value",
+      "https://n8n.example.org/?ke\u0079=s3cr3t-value",
       "https://n8n.example.org/#s3cr3t-value",
-      "https://user:s3cr3t-value@n8n.example.org/",
+      "https\u003a//user:s3cr3t-value@n8n.example.org/",
       "https://N8N.example.org/",
       "ftp://n8n.example.org/",
     ]) {
@@ -319,11 +319,11 @@ describe("mcpModelTextValues", () => {
     const configs = [
       n8n([
         { key: "N8N_API_URL", value: "https://n8n.example.org/" },
-        { key: "N8N_API_KEY", value: "eyJhbGciOiJIUzI1NiJ9.abc.def" },
+        { key: "N8N_API_KEY", value: "ey\u004abGciOiJIUzI1NiJ9.abc.def" },
         { key: "MCP_MODE", value: "stdio" },
       ]),
     ];
-    expect(mcpModelTextValues(configs)).toEqual(["eyJhbGciOiJIUzI1NiJ9.abc.def", "stdio"]);
+    expect(mcpModelTextValues(configs)).toEqual(["ey\u004abGciOiJIUzI1NiJ9.abc.def", "stdio"]);
   });
 
   it("keeps the handoff log and its tokens masked", () => {

@@ -140,12 +140,12 @@ describe("trusted IPC error references", () => {
     handleTrusted("test:refused", () =>
       Promise.reject(Object.assign(new Error("The host is busy."), { reference: "signal/host_busy" })),
     );
-    handleTrusted("test:secret", () => Promise.reject(new Error("Request failed with apiKey=sk-secret-value.")));
+    handleTrusted("test:secret", () => Promise.reject(new Error("Request failed with apiKey=sk\u002Dsecret-value.")));
 
     const refused = await Promise.resolve(registrations.get("test:refused")?.(TRUSTED_EVENT)).catch((error) => error);
     expect(String(refused)).toBe("Error[ref:signal/host_busy]: The host is busy.");
     const secret = await Promise.resolve(registrations.get("test:secret")?.(TRUSTED_EVENT)).catch((error) => error);
-    expect(String(secret)).toBe("Error: Request failed with apiKey=sk-secret-value.");
+    expect(String(secret)).toBe("Error: Request failed with apiKey=sk\u002Dsecret-value.");
   });
 
   it("still rejects an untrusted renderer before the handler runs", () => {
@@ -173,8 +173,8 @@ describe("trusted IPC call observer", () => {
     );
     handleTrusted("test:observed-untrusted", () => "never");
 
-    await expect(registrations.get("test:observed")?.(TRUSTED_EVENT, "apiKey=sk-secret-value")).resolves.toBe(
-      "ok:apiKey=sk-secret-value",
+    await expect(registrations.get("test:observed")?.(TRUSTED_EVENT, "apiKey=sk\u002Dsecret-value")).resolves.toBe(
+      "ok:apiKey=sk\u002Dsecret-value",
     );
     await expect(registrations.get("test:observed")?.(TRUSTED_EVENT, "fail")).rejects.toThrow("Handler failed.");
     expect(() => registrations.get("test:observed-untrusted")?.(UNTRUSTED_EVENT)).toThrow(

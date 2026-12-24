@@ -45,7 +45,7 @@ error log: then the counts are not valid.
    Each var that holds a URL, and each `*_HOST` and `*_DOMAIN` var, points to `scale-step.invalid`.
    The required secrets (ticket keys, `SITE_REPORT_HASH_SECRET`, `EMAIL_SMTP_PASSWORD`,
    `SKILLS_ADMIN_TOKEN`, `REMOTE_AUTH_WEBHOOK_SECRET`) are random values of the run. The report
-   does not contain them. `STRIPE_SECRET_KEY` is `sk_test_scale_step`, so the billing service
+   does not contain them. `STRIPE_SECRET_KEY` is <code>sk&#95;test&#95;scale&#95;step</code>, so the billing service
    starts. The script runs the `peak` profile first and then the `candidate` profile, each on a new
    local state.
 2. **Probe Worker.** `apps/auth-api/scripts/scale-step-worker.ts` is a test entry point. It does not

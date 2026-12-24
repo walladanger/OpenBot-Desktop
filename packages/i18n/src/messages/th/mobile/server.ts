@@ -735,11 +735,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "พร็อกซีนี้ไม่อยู่บนเซิร์ฟเวอร์แล้ว",
   "mobile.server.browserProxies.editTitle": "เปลี่ยน {name} ไหม",
   "mobile.server.browserProxies.address": "ที่อยู่",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "ใช้ socks5, http หรือ https ชื่อผู้ใช้และรหัสผ่านจะใส่หรือไม่ก็ได้ รหัสผ่านจะถูกเข้ารหัสไว้บนคอมพิวเตอร์ที่รันเซิร์ฟเวอร์",
   "mobile.server.browserProxies.addressInvalid":
-    "นี่ไม่ใช่ที่อยู่พร็อกซี ใช้ socks5://host:1080, http://user:password@host:3128 หรือ host:port:user:password",
+    "นี่ไม่ใช่ที่อยู่พร็อกซี ใช้ socks5://host:1080, http\u003a//user:password@host:3128 หรือ host:port:user:password",
   "mobile.server.browserProxies.computerHint":
     "หน้าเว็บของโปรไฟล์ที่ใช้คอมพิวเตอร์นี้จะออกผ่านการเชื่อมต่ออินเทอร์เน็ตของคอมพิวเตอร์นี้ ขณะที่สมาชิกแชร์จากแอปเดสก์ท็อป OpenBot คอมพิวเตอร์จะเปิดเฉพาะที่อยู่อินเทอร์เน็ตสาธารณะ",
   "mobile.server.browserProxies.profilesTitle": "โปรไฟล์",

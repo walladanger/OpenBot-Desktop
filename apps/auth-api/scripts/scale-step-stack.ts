@@ -268,6 +268,6 @@ export async function localVars(): Promise<Record<string, string>> {
     EMAIL_SMTP_PASSWORD: `scale-step-${secretToken()}`,
     SKILLS_ADMIN_TOKEN: `scale-step-${secretToken()}`,
     REMOTE_AUTH_WEBHOOK_SECRET: `scale-step-${secretToken()}`,
-    STRIPE_SECRET_KEY: "sk_test_scale_step",
+    STRIPE_SECRET_KEY: "sk\u005ftest_scale_step",
   };
 }

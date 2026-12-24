@@ -883,11 +883,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "Tego serwera proxy nie ma już na serwerze.",
   "mobile.server.browserProxies.editTitle": "Zmienić {name}?",
   "mobile.server.browserProxies.address": "Adres",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "Użyj socks5, http lub https. Nazwa użytkownika i hasło są opcjonalne. Hasło pozostaje zaszyfrowane na komputerze, na którym działa serwer.",
   "mobile.server.browserProxies.addressInvalid":
-    "To nie jest adres serwera proxy. Użyj socks5://host:1080, http://user:password@host:3128 lub host:port:user:password.",
+    "To nie jest adres serwera proxy. Użyj socks5://host:1080, http\u003a//user:password@host:3128 lub host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
     "Strony profili, które używają tego komputera, przechodzą przez jego połączenie internetowe, gdy jego członek udostępnia go w aplikacji OpenBot na komputer. Komputer otwiera tylko publiczne adresy internetowe.",
   "mobile.server.browserProxies.profilesTitle": "Profile",

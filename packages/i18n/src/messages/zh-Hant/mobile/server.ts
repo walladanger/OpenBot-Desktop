@@ -754,11 +754,11 @@ export const messages = {
   "mobile.server.browserProxies.gone": "此代理已不在伺服器上。",
   "mobile.server.browserProxies.editTitle": "要更改 {name} 嗎？",
   "mobile.server.browserProxies.address": "地址",
-  "mobile.server.browserProxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "mobile.server.browserProxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "mobile.server.browserProxies.addressHint":
     "請使用 socks5、http 或 https。使用者名稱和密碼是可選的。密碼會加密儲存在執行伺服器的電腦上。",
   "mobile.server.browserProxies.addressInvalid":
-    "這不是代理地址。請使用 socks5://host:1080、http://user:password@host:3128 或 host:port:user:password。",
+    "這不是代理地址。請使用 socks5://host:1080、http\u003a//user:password@host:3128 或 host:port:user:password。",
   "mobile.server.browserProxies.computerHint":
     "當成員在 OpenBot 桌面應用中共享這台電腦時，使用它的設定檔的網頁會透過它的網際網路連線訪問。這台電腦只會開啟公共網際網路地址。",
   "mobile.server.browserProxies.profilesTitle": "設定檔",

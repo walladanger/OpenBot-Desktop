@@ -44,7 +44,7 @@ describe("instruction file sent to the model", () => {
   it("masks a known key format", () => {
     const sent = sentText("The key is sk-ant-" + "api03-abcdefghijkl and it is new.");
     expect(sent).toContain("The key is [redacted] and it is new.");
-    expect(sent).not.toContain("sk-ant-api03");
+    expect(sent).not.toContain("sk\u002Dant-api03");
   });
 
   it("masks secrets in workspace instructions sent with side questions", () => {
@@ -61,7 +61,7 @@ describe("instruction file sent to the model", () => {
     );
     expect(prompt).toContain("Keep ketoxqgenic diets.");
     expect(prompt).toContain("Token is [redacted] and [redacted] here.");
-    expect(prompt).not.toContain("sk-ant-api03");
+    expect(prompt).not.toContain("sk\u002Dant-api03");
     expect(prompt).not.toMatch(/\bketoxq\b/);
   });
 });

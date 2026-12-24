@@ -270,7 +270,7 @@ export const messages = {
   "browser.proxies.dialogDescription":
     "استخدم socks5 أو http أو https. اسم المستخدم وكلمة المرور اختياريان لكل نوع. تبقى كلمة المرور مشفّرة على الحاسوب الذي يشغّل OpenBot.",
   "browser.proxies.address": "العنوان",
-  "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
+  "browser.proxies.addressPlaceholder": "socks5\u003a//user:password@host:1080",
   "browser.proxies.deleteUsed": {
     zero: "لا يستخدم أي ملف تعريف هذا البروكسي.",
     one: "يستخدم ملف تعريف واحد هذا البروكسي. سيتحوّل إلى «تلقائي».",

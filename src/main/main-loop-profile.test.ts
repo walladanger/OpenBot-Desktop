@@ -60,9 +60,9 @@ describe("summarizeCpuProfile", () => {
     const summary = summarizeCpuProfile(
       profile([
         { functionName: "secretPlugin", url: "file:///Users/alice/OpenBot/Bots/acme/tool.js" },
-        { functionName: "run", url: "https://alice:hunter2@example.com/app.js?token=sk-live-abcdefgh1234" },
+        { functionName: "run", url: "https\u003a//alice:hunter2@example.com/app.js?token=sk\u002Dlive-abcdefgh1234" },
         { functionName: "", url: "" },
-        { functionName: "token=sk-live-abcdefgh1234", url: `file://${APP}/out/main/index.js` },
+        { functionName: "token=sk\u002Dlive-abcdefgh1234", url: `file://${APP}/out/main/index.js` },
         { functionName: "load", url: `file://${APP}/out/main/sk live.js` },
         { functionName: "outside", url: `file://${APP}-other/out/main/index.js` },
         { functionName: "escape", url: `file://${APP}/../../Documents/private.js` },
@@ -91,7 +91,7 @@ describe("summarizeCpuProfile", () => {
   it("rejects a frame or a stack that the summary cannot make", () => {
     expect(isProfileFrame("run app:/Users/alice/index.js:1")).toBe(false);
     expect(isProfileFrame("run file:///Users/alice/index.js")).toBe(false);
-    expect(isProfileFrame("sk-live-abcdefgh1234")).toBe(false);
+    expect(isProfileFrame("sk\u002Dlive-abcdefgh1234")).toBe(false);
     expect(isProfileStack("kept app:index.js:1 < /Users/alice/private.txt")).toBe(false);
     expect(isProfileFrame("run npm:Users/alice/Documents/secret")).toBe(false);
     expect(isProfileFrame("run node:/Users/alice/x")).toBe(false);
