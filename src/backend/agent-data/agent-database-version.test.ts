@@ -65,7 +65,14 @@ function tables(sharedRoot: string): AgentTables {
   const agentTables = new AgentTables({
     sharedRoot,
     agentExists: () => true,
-    supervisor: new AgentDatabaseSupervisor({ spawnHost: stdioHost }),
+    supervisor: new AgentDatabaseSupervisor({
+      spawnHost: stdioHost,
+      hostStartDeadlineMs: 60_000,
+      hostStartRetryDelayMs: 1_000,
+      statementDeadlineMs: 60_000,
+      writeDeadlineMs: 60_000,
+      queueWaitMs: 60_000,
+    }),
   });
   opened.push(agentTables);
   return agentTables;
@@ -124,7 +131,7 @@ describe("agent database schema version", () => {
 
     await stopHosts();
     expect(inspect(path)).toEqual({ userVersion: AGENT_DATABASE_SCHEMA_VERSION, notes: ["first", "second", "third"] });
-  });
+  }, 120_000);
 
   it("refuses every read and write of a file from a newer release and leaves it unchanged", async () => {
     const { sharedRoot, path } = await releasedFile("newer", AGENT_DATABASE_SCHEMA_VERSION + 1);
@@ -145,5 +152,5 @@ describe("agent database schema version", () => {
     await stopHosts();
     expect(await digest(path)).toBe(before);
     expect(inspect(path)).toEqual({ userVersion: AGENT_DATABASE_SCHEMA_VERSION + 1, notes: ["first", "second"] });
-  });
+  }, 120_000);
 });

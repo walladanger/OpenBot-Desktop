@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { SharedTable } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
-import { Effect, Schema, Semaphore } from "effect";
+import { Effect, Exit, Schema, Semaphore } from "effect";
 import {
   AGENT_DATABASE_LIMITS,
   AGENT_DATABASE_METADATA_TABLE,
@@ -275,16 +275,14 @@ export class AgentTables {
 
   #ensure(): Effect.Effect<AgentDatabaseCheck<true>, AgentTablesError> {
     return Effect.gen({ self: this }, function* () {
-      this.#ready ??= yield* Effect.cached(
-        this.#provision().pipe(
-          Effect.tapError(() =>
-            Effect.sync(() => {
-              this.#ready = null;
-            }),
-          ),
-        ),
-      );
-      return yield* this.#ready;
+      this.#ready ??= yield* Effect.cached(this.#provision());
+      const exit = yield* Effect.exit(this.#ready);
+      if (Exit.isFailure(exit)) {
+        this.#ready = null;
+        return yield* Effect.failCause(exit.cause);
+      }
+      if (!exit.value.ok) this.#ready = null;
+      return exit.value;
     });
   }
 
@@ -296,10 +294,7 @@ export class AgentTables {
         provision: true,
         sql: `CREATE TABLE IF NOT EXISTS ${AGENT_DATABASE_METADATA_TABLE} (table_name TEXT PRIMARY KEY, owner_agent_id TEXT NOT NULL, created_at TEXT NOT NULL)`,
       });
-      if (!created.ok) {
-        this.#ready = null;
-        return { ok: false, message: created.message };
-      }
+      if (!created.ok) return { ok: false, message: created.message };
       yield* tableIO(() => chmod(this.#path, 0o600)).pipe(Effect.catch(() => Effect.void));
       return { ok: true, value: true };
     });
