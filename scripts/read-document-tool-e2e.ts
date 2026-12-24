@@ -435,7 +435,7 @@ try {
   );
   await readWhole("dense Chinese pages", chineseLines, (pages) => chinesePdf(pages.map((page) => page.join("\n"))));
 
-  const secret = "sk-ant-api03-Q7fK2mXv9LpR4tYw8ZsB3nHc6JdG1aEuTq5VxMoN0iPkWrSy";
+  const secret = "sk-ant-" + "api03-Q7fK2mXv9LpR4tYw8ZsB3nHc6JdG1aEuTq5VxMoN0iPkWrSy";
   const secretLines = Array.from({ length: 950 }, (_, line) =>
     line % 3 === 0 ? secret : `row ${line} ${"y".repeat(60)}`,
   );

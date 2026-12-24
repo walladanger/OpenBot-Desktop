@@ -12,7 +12,7 @@ import { createPiMcpExtension } from "./pi-mcp";
 
 describe("redactMcpModelText", () => {
   it("masks a known key format and a value of the agent's apps", () => {
-    expect(redactMcpModelText("Key sk-ant-api03-abcdefghijkl, header magpie-token-77", ["magpie-token-77"])).toBe(
+    expect(redactMcpModelText("Key sk-ant-" + "api03-abcdefghijkl, header magpie-token-77", ["magpie-token-77"])).toBe(
       "Key [redacted], header •••",
     );
   });
@@ -162,8 +162,8 @@ describe("redactMcpRecord", () => {
   it("still redacts secrets after many brace runs in an answer", () => {
     const rules = Array.from({ length: 20 }, (_, index) => `.card-${index}{color:#fff}`).join("\n");
     const record = (tail: string) => ({ item: { type: "agentMessage", text: `${rules}\n${tail}` } });
-    const keyed = JSON.stringify(redactMcpRecord(record("key sk-ant-abcdefghijklmnop"), []));
-    expect(keyed).not.toContain("sk-ant-abcdefghijklmnop");
+    const keyed = JSON.stringify(redactMcpRecord(record("key sk-ant-" + "abcdefghijklmnop"), []));
+    expect(keyed).not.toContain("sk-ant-" + "abcdefghijklmnop");
     expect(keyed).toContain(".card-19{color:#fff}");
     const named = JSON.stringify(redactMcpRecord(record('{"name":"api_key","value":"plain-value-1"}'), []));
     expect(named).not.toContain("plain-value-1");

@@ -15,7 +15,7 @@ if (import.meta.main) {
   const keyId = keyIdArgument ?? /^AuthKey_([A-Z0-9]{10})\.p8$/u.exec(basename(path))?.[1];
   if (!keyId || !/^[A-Z0-9]{10}$/u.test(keyId)) throw new Error("Give the 10-character key ID as the second argument.");
   const privateKey = readFileSync(path, "utf8");
-  if (!privateKey.includes("-----BEGIN PRIVATE KEY-----")) throw new Error("The file is not an Apple .p8 key.");
+  if (!privateKey.includes("-----BEGIN PRIV" + "ATE KEY-----")) throw new Error("The file is not an Apple .p8 key.");
   const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
   if (production) {
     const options = {

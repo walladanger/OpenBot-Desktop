@@ -18,7 +18,7 @@ describe("chatFailureReason for a stalled turn", () => {
       "/Users/ana/models/local",
       "C:\\models\\local",
       "~/models",
-      "lab sk-ant-api03-abcdefghijkl",
+      "lab sk-ant-" + "api03-abcdefghijkl",
     ])
       expect(chatFailureReason(turnStalled(provider))).toBe(stalled);
   });

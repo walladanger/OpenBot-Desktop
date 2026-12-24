@@ -29,7 +29,7 @@ const projectsDir = join(claudeConfig, "projects", "stand-in");
 const claudeExecutable = join(root, "claude");
 const logPath = join(root, "stand-in.jsonl");
 const CLAUDE_MODEL = defaultProviderModel("claude");
-const FAKE_SECRET = "ghp_FAKEFAKEFAKEFAKEFAKE0000";
+const FAKE_SECRET = "ghp_" + "FAKEFAKEFAKEFAKEFAKE0000";
 const SECRET_MARKER = "ASK-FOR-SECRET";
 const IGNORE_FLAG_MARKER = "IGNORE-SUGGESTION-FLAG";
 

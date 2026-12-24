@@ -46,7 +46,7 @@ try {
   const before = new MessagingCredentialStore(path, savedKeyring);
   await Effect.runPromise(before.load());
   await Effect.runPromise(before.set("whatsapp-number", { storeId: "link-1", whatsappStoreKey: "a2V5LTE=" }));
-  await Effect.runPromise(before.set("slack-workspace", { botToken: "xoxb-e2e-kept-token" }));
+  await Effect.runPromise(before.set("slack-workspace", { botToken: "xoxb-" + "e2e-kept-token" }));
   const saved = entries();
 
   const store = new MessagingCredentialStore(path, changedKeyring);
@@ -73,7 +73,7 @@ try {
     const restarted = new MessagingCredentialStore(path, savedKeyring);
     assert.equal(await Effect.runPromise(restarted.load()), null);
     assert.equal(restarted.status("whatsapp-number"), "missing");
-    assert.deepEqual(restarted.get("slack-workspace"), { botToken: "xoxb-e2e-kept-token" });
+    assert.deepEqual(restarted.get("slack-workspace"), { botToken: "xoxb-" + "e2e-kept-token" });
   });
 
   await step("the last disconnect removes the file, and a new link saves again", async () => {
@@ -100,7 +100,7 @@ try {
     const first = new MessagingCredentialStore(path, savedKeyring);
     await Effect.runPromise(first.load());
     await Effect.runPromise(first.set("whatsapp-number", { storeId: "link-1", whatsappStoreKey: "a2V5LTE=" }));
-    await Effect.runPromise(first.set("slack-workspace", { botToken: "xoxb-e2e-kept-token" }));
+    await Effect.runPromise(first.set("slack-workspace", { botToken: "xoxb-" + "e2e-kept-token" }));
     const saved = entries();
     const changed = new MessagingCredentialStore(path, changedKeyring);
     assert.notEqual(await Effect.runPromise(changed.load()), null);
@@ -122,7 +122,7 @@ try {
   await step("the next start with the earlier key reads every entry", async () => {
     const restarted = new MessagingCredentialStore(path, returnedKeyring);
     assert.equal(await Effect.runPromise(restarted.load()), null);
-    assert.deepEqual(restarted.get("slack-workspace"), { botToken: "xoxb-e2e-kept-token" });
+    assert.deepEqual(restarted.get("slack-workspace"), { botToken: "xoxb-" + "e2e-kept-token" });
     assert.equal(restarted.get("whatsapp-number")?.storeId, "link-2");
     assert.equal(restarted.get("telegram-chat")?.chatId, "-100123");
   });

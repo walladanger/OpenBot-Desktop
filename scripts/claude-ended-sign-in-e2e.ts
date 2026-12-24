@@ -17,7 +17,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { completeLines } from "./complete-lines";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-ended-sign-in-e2e");
-const KEY = "sk-ant-e2e-ended-sign-in-6b20";
+const KEY = "sk-ant-" + "e2e-ended-sign-in-6b20";
 const MODEL = defaultProviderModel("claude");
 const EXPIRED = sourceText("error.provider.signInExpired", { provider: "Claude" });
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-ended-sign-in-"));

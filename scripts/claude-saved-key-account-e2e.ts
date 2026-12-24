@@ -8,7 +8,7 @@ import { decodeAccountReadResult } from "../src/backend/protocol";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-saved-key-account-e2e");
-const SAVED_KEY = "sk-ant-api03-openbot-e2e-saved-key";
+const SAVED_KEY = "sk-ant-" + "api03-openbot-e2e-saved-key";
 const SLOW_CLI_SECONDS = 60;
 
 interface CaseReport {

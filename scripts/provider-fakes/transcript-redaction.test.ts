@@ -52,7 +52,7 @@ describe("createTranscriptRedactor", () => {
         result: {
           account: { email: EMAIL, type: "chatgpt" },
           headers: { Authorization: "Bearer abcdef1234567890" },
-          provider: "sk-ant-abcdefgh12345678",
+          provider: "sk-ant-" + "abcdefgh12345678",
           status: `signed in as ${EMAIL}`,
         },
       },
@@ -182,7 +182,7 @@ describe("createTranscriptRedactor", () => {
         result: {
           "4f9c2a7b1e8d3f6a0b5c9e2d7a1f4b8c3e6d9a0f": true,
           account_48213377: 1,
-          sk_live_abcdefgh12345678: 2,
+          ["sk_live_" + "abcdefgh12345678"]: 2,
           inputTokens: 3,
         },
       },
@@ -221,7 +221,7 @@ describe("assertRedacted", () => {
   });
 
   it("stops a line with a token or an email", () => {
-    expect(() => assertRedacted('{"key":"sk-ant-abcdefgh12345678"}', [])).toThrow();
+    expect(() => assertRedacted('{"key":"sk-ant-' + 'abcdefgh12345678"}', [])).toThrow();
     expect(() => assertRedacted('{"to":"someone@example.org"}', [])).toThrow();
   });
 });

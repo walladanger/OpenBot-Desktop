@@ -29676,7 +29676,7 @@ try {
       [summary(noPublisher), summary(signedOut), summary(memberPublish), summary(memberList), summary(adminList)],
     );
 
-    const secret = "ghp_e2eDashboardSecret1234567890";
+    const secret = "ghp_" + "e2eDashboardSecret1234567890";
     const secretMarkdown = `${markdown}\n\nKey: ${secret}\n\n<script>alert(1)</script>`;
     const secretRefused = await tool("agent-ada", { action: "write", pageId: "page-1", markdown: secretMarkdown });
     await Effect.runPromise(

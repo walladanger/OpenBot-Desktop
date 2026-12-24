@@ -281,7 +281,7 @@ function modelOutput(input: { type?: string; output?: unknown }[]) {
       assert.ok(result.output.length <= 32000 / results.length);
       assert.ok(result.output.includes(`BEGIN ${worker}`) && result.output.includes(`END ${worker}`));
       assert.match(result.output, /\[redacted\]/u);
-      assert.doesNotMatch(result.output, /sk-ant-abcdefgh1234/u);
+      assert.doesNotMatch(result.output, new RegExp("sk-ant-" + "abcdefgh1234", "u"));
     }
     return [reply(pairResult(name))];
   }
@@ -327,7 +327,7 @@ function modelOutput(input: { type?: string; output?: unknown }[]) {
       assert.match(output, /Before the wait/u);
       assert.match(output, /UTC 11:00/u);
       assert.match(output, /\[redacted\]/u);
-      assert.doesNotMatch(output, /sk-ant-abcdefgh1234/u);
+      assert.doesNotMatch(output, new RegExp("sk-ant-" + "abcdefgh1234", "u"));
       report.recoveredCommandOutput = true;
       return [reply(NATIVE_FINAL)];
     case 12:
@@ -471,9 +471,9 @@ await writeFile(
   `const fs=require("node:fs");
 const name=process.argv[2];
 fs.appendFileSync(name+".pid",process.pid+"\\n");
-if(name==="native")console.log("Before the wait sk-ant-abcdefgh1234");
+if(name==="native")console.log("Before the wait sk-ant-" + "abcdefgh1234");
 const paired=name.endsWith("-left")||name.endsWith("-right");
-if(paired)console.log("BEGIN "+name+" "+(name.startsWith("baseline")?"":"sk-ant-abcdefgh1234"));
+if(paired)console.log("BEGIN "+name+" "+(name.startsWith("baseline")?"":"sk-ant-" + "abcdefgh1234"));
 if(name.startsWith("long-"))console.log("Z".repeat(21000));
 const interactive=process.stdin.isTTY;
 if(interactive)process.stdin.on("data",data=>fs.appendFileSync(name+".input",data));

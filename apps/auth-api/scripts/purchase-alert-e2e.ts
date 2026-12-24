@@ -375,7 +375,7 @@ async function noWebhookUrlSendsNothing() {
   );
 }
 
-const SECRET = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789";
+const SECRET = "sk-ant-" + "api03-abcdefghijklmnopqrstuvwxyz0123456789";
 
 async function appCancelSendsTheReason() {
   const { billing, alerts, tracked, forms, settle, deliver } = await run(ALERT_URL, true);

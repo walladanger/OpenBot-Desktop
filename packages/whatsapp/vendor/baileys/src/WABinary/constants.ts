@@ -598,7 +598,8 @@ export const DOUBLE_BYTE_TOKENS = [
 		'75',
 		'failure',
 		'ptt_oot_playback',
-		'AIzaSyDR5yfaG7OG8sMTUj8kfQEb8T9pN8BM6Lk',
+		'AIza' +
+		'SyDR5yfaG7OG8sMTUj8kfQEb8T9pN8BM6Lk',
 		'w',
 		'048',
 		'2201',

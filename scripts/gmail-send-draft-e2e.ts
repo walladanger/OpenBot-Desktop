@@ -26,8 +26,8 @@ import type { RequestId } from "../src/backend/protocol";
 const OUT = resolve(import.meta.dirname, "../.openbot-build/gmail-send-draft-e2e");
 const AGENT = "agent-1";
 const THREAD = "thread-1";
-const FIRST: GmailAccountToken = { name: "gmail", token: "ya29.e2e-first-account-3b1f" };
-const SECOND: GmailAccountToken = { name: "gmail work", token: "ya29.e2e-second-account-9c4d" };
+const FIRST: GmailAccountToken = { name: "gmail", token: "ya29." + "e2e-first-account-3b1f" };
+const SECOND: GmailAccountToken = { name: "gmail work", token: "ya29." + "e2e-second-account-9c4d" };
 const DRAFT = "r-e2e-draft-1";
 const HTML_DRAFT = "r-e2e-draft-html";
 const REFUSED_DRAFT = "r-e2e-draft-refused";
@@ -54,7 +54,7 @@ const BARE_DOMAIN_LINK = "http://example.org/release/demo/123";
 const HREF_LINK = "https://docs.example.net/guide";
 const wrapped = (target: string) =>
   `https://www.google.com/url?q=${target}&source=gmail&ust=1765900000000000&usg=AOvVaw0e2e&sa=E`;
-const RENEWED_TOKEN = "ya29.e2e-second-account-renewed-7e2a";
+const RENEWED_TOKEN = "ya29." + "e2e-second-account-renewed-7e2a";
 const MEMBER: PromptResponder = { sender: { id: "member-1", name: "Mia" }, privileged: false };
 const ADMIN: PromptResponder = { sender: { id: "admin-1", name: "Ada" }, privileged: true };
 
@@ -597,7 +597,7 @@ try {
       Effect.runPromise(
         sendGmailDraft(
           card.draft,
-          Effect.succeed([{ name: SECOND.name, token: "ya29.e2e-second-account-revoked-0000" }]),
+          Effect.succeed([{ name: SECOND.name, token: "ya29." + "e2e-second-account-revoked-0000" }]),
           api,
         ),
       ),

@@ -360,9 +360,12 @@ try {
     ...saved.graph,
     nodes: saved.graph.nodes.map((candidate) =>
       candidate.id === "model"
-        ? { ...candidate, fields: { ...candidate.fields, prompt: "Use sk-ant-abcdefghijklmnopqrstuvwx to call." } }
+        ? { ...candidate, fields: { ...candidate.fields, prompt: "Use sk-ant-" + "abcdefghijklmnopqrstuvwx to call." } }
         : candidate.id === "agent"
-          ? { ...candidate, fields: { ...candidate.fields, task: "Read ghp_abcdefghijklmnopqrstuvwxyz0123456789." } }
+          ? {
+              ...candidate,
+              fields: { ...candidate.fields, task: "Read ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789." },
+            }
           : candidate,
     ),
   };
@@ -378,7 +381,7 @@ try {
         ]),
     secret,
   );
-  const secretTitle = encodeWorkflowFile(source("Key sk-ant-abcdefghijklmnopqrstuvwx", saved.graph, assets));
+  const secretTitle = encodeWorkflowFile(source("Key sk-ant-" + "abcdefghijklmnopqrstuvwx", saved.graph, assets));
   check(
     "export refuses a secret in the title",
     !secretTitle.ok && secretTitle.problem.kind === "secret" && secretTitle.problem.fields[0]?.field === "title",

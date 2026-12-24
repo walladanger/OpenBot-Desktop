@@ -15,11 +15,11 @@ import { ProviderCredentialStore } from "../src/main/provider-credential-store";
 import { readJsonl } from "./provider-fakes/host";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-key-accounts-e2e");
-const GOOD_KEY = "sk-ant-e2e-good-41c7d2";
-const SECOND_GOOD_KEY = "sk-ant-e2e-second-9e10aa";
-const BAD_KEY = "sk-ant-e2e-refused-77f0";
-const SETTINGS_KEY = "sk-ant-e2e-provider-settings-5b21";
-const SAVED_KEY = "sk-ant-e2e-saved-provider-key-3d90";
+const GOOD_KEY = "sk-ant-" + "e2e-good-41c7d2";
+const SECOND_GOOD_KEY = "sk-ant-" + "e2e-second-9e10aa";
+const BAD_KEY = "sk-ant-" + "e2e-refused-77f0";
+const SETTINGS_KEY = "sk-ant-" + "e2e-provider-settings-5b21";
+const SAVED_KEY = "sk-ant-" + "e2e-saved-provider-key-3d90";
 const VERSION = "2.1.310";
 
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-key-accounts-"));

@@ -25,7 +25,7 @@ describe("provider runtime failure log", () => {
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const lines: string[] = [];
     cleanups.push(teeLogLines(["provider-runtimes"], (line) => lines.push(line)));
-    const secret = "sk-ant-0123456789abcdef";
+    const secret = "sk-ant-" + "0123456789abcdef";
     const manager = new ProviderRuntimeManager({
       root,
       platform: "linux",

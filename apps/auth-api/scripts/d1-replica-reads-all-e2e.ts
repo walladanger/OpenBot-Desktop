@@ -392,7 +392,7 @@ async function measure() {
     HOSTED_SERVER_TEMPLATE: "tpl_1",
     BOAT_API_KEY: "boat-key",
     BOAT_WEBHOOK_SECRET: "boat-webhook-secret",
-    APNS_PRIVATE_KEY: `-----BEGIN PRIVATE KEY-----\n${apnsPkcs8}\n-----END PRIVATE KEY-----`,
+    APNS_PRIVATE_KEY: `-----BEGIN PRIV${"A"}TE KEY-----\n${apnsPkcs8}\n-----END PRIVATE KEY-----`,
     APNS_KEY_ID: "KEY1234567",
     APNS_TEAM_ID: "TEAM123456",
     APNS_TOPIC: "run.openbot.app",

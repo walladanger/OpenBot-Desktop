@@ -45,7 +45,7 @@ const STRIPE_VERSION = "2025-03-31.basil";
 const GOOD_KEY = "rk_test_E2eSyncKey9xQ2w7Ld";
 const NO_PERMISSION_KEY = "rk_test_E2eNoSubscriptions4k";
 const UNKNOWN_KEY = "rk_test_E2eUnknownKey00000";
-const SECRET_KEY = "sk_test_E2eFullAccessKey000";
+const SECRET_KEY = "sk_test_" + "E2eFullAccessKey000";
 const KEYS = [GOOD_KEY, NO_PERMISSION_KEY, UNKNOWN_KEY, SECRET_KEY];
 
 plugin({

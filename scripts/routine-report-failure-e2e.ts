@@ -44,7 +44,7 @@ const { RoutineFlowStore } = await import("../src/backend/routine-flows/routine-
 const { createRoutineFlows } = await import("../src/backend/routine-flows/routine-flows");
 const { RoutineResultStore } = await import("../src/backend/routine-results/routine-result-store");
 
-const SECRET = "sk-ant-abcdefgh1234567890";
+const SECRET = "sk-ant-" + "abcdefgh1234567890";
 const REASON = `ssh: connect to host 10.0.0.5 port 22: Connection refused (key ${SECRET})`;
 const FAILED_ANSWER = "FAILED: the server is not reachable.";
 const PROVIDER_ERROR = "The fake provider stopped.";

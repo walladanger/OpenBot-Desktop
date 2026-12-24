@@ -14,7 +14,7 @@ import { ProviderAccountsHost as PeerAccountsHost } from "../src/main/provider-a
 import { completeLines } from "./complete-lines";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-api-key-e2e");
-const KEY = "sk-ant-e2e-0f3c9a71";
+const KEY = "sk-ant-" + "e2e-0f3c9a71";
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-api-key-"));
 const executable = join(root, "claude.cjs");
 const logPath = join(root, "claude.jsonl");

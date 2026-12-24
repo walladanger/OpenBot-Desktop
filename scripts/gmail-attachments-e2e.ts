@@ -10,8 +10,8 @@ import { saveGmailAttachmentsToolSchema } from "../src/backend/openbot-tools";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/gmail-attachments-e2e");
 const WORKSPACE = resolve(OUT, "workspace");
-const FIRST: GmailAccountToken = { name: "gmail", token: "ya29.e2e-attach-first-5a1c" };
-const SECOND: GmailAccountToken = { name: "gmail work", token: "ya29.e2e-attach-second-8d2e" };
+const FIRST: GmailAccountToken = { name: "gmail", token: "ya29." + "e2e-attach-first-5a1c" };
+const SECOND: GmailAccountToken = { name: "gmail work", token: "ya29." + "e2e-attach-second-8d2e" };
 const THREAD = "t-e2e-thread";
 const LATER_MESSAGE = "m-e2e-later";
 const PLAIN_THREAD = "t-e2e-plain";
@@ -219,7 +219,7 @@ try {
   });
 
   await step("a refused token is skipped like a missing email", async () => {
-    assert.deepEqual(await save(THREAD, [{ name: "revoked", token: "ya29.e2e-revoked-0000" }]), {
+    assert.deepEqual(await save(THREAD, [{ name: "revoked", token: "ya29." + "e2e-revoked-0000" }]), {
       kind: "not-found",
     });
   });

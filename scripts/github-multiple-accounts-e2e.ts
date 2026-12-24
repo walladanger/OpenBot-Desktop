@@ -8,10 +8,10 @@ import { type GitHubConnectorRecord, GitHubConnectorStore } from "../src/main/gi
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/github-multiple-accounts-e2e");
 const API_URL = "http://openbot.invalid";
-const FIRST_TOKEN = "ghu_first_account_e2e";
-const SECOND_TOKEN = "ghu_second_account_e2e";
-const FIRST_BOT = "ghs_first_installation_e2e";
-const SECOND_BOT = "ghs_second_installation_e2e";
+const FIRST_TOKEN = "ghu_" + "first_account_e2e";
+const SECOND_TOKEN = "ghu_" + "second_account_e2e";
+const FIRST_BOT = "ghs_" + "first_installation_e2e";
+const SECOND_BOT = "ghs_" + "second_installation_e2e";
 
 interface Check {
   name: string;

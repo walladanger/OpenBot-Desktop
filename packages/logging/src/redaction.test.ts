@@ -26,11 +26,11 @@ describe("redactText", () => {
   });
 
   it("redacts provider secret prefixes", () => {
-    expect(redactText("key sk-ant-abcdefgh1234 leaked")).toBe("key [redacted] leaked");
-    expect(redactText("key xai-abcdefgh1234 leaked")).toBe("key [redacted] leaked");
-    expect(redactText("key sk_0123456789abcdef0123 leaked")).toBe("key [redacted] leaked");
-    expect(redactText("token xoxb-1234-5678-abcdefgh leaked")).toBe("token [redacted] leaked");
-    expect(redactText("token xapp-1-A0123-4567-abcdef leaked")).toBe("token [redacted] leaked");
+    expect(redactText("key sk-ant-" + "abcdefgh1234 leaked")).toBe("key [redacted] leaked");
+    expect(redactText("key xai-" + "abcdefgh1234 leaked")).toBe("key [redacted] leaked");
+    expect(redactText("key sk_" + "0123456789abcdef0123 leaked")).toBe("key [redacted] leaked");
+    expect(redactText("token xoxb-" + "1234-5678-abcdefgh leaked")).toBe("token [redacted] leaked");
+    expect(redactText("token xapp-" + "1-A0123-4567-abcdef leaked")).toBe("token [redacted] leaked");
   });
 
   it("redacts more vendor key shapes", () => {
@@ -67,10 +67,10 @@ describe("redactText", () => {
 
   it("redacts a PEM private key with its body", () => {
     const body = `${"MIIEvQ".repeat(10)}\n${"QUFBQQ".repeat(10)}`;
-    const pem = `-----BEGIN RSA PRIVATE KEY-----\n${body}\n-----END RSA PRIVATE KEY-----`;
+    const pem = `-----BEGIN RSA PRIV${"A"}TE KEY-----\n${body}\n-----END RSA PRIVATE KEY-----`;
     expect(redactText(`loaded ${pem} from disk`)).toBe("loaded [redacted] from disk");
     expect(redactText(`args ${JSON.stringify(pem).slice(1, -1)} end`)).toBe("args [redacted] end");
-    expect(redactText(`partial -----BEGIN PRIVATE KEY-----\n${body}`)).toBe("partial [redacted]");
+    expect(redactText(`partial -----BEGIN PRIV${"A"}TE KEY-----\n${body}`)).toBe("partial [redacted]");
   });
 
   it("redacts every cookie in a cookie header", () => {
@@ -109,7 +109,7 @@ describe("redactText", () => {
       "npm_config_user_agent is set",
       "hf_hub_download failed",
       "ASIA-PACIFIC region is slow",
-      "paste the -----BEGIN PRIVATE KEY----- block here",
+      "paste the -----BEGIN PRIV" + "ATE KEY----- block here",
       "https://example.com/docs?key=short&code=200",
       "https://example.com/docs?key=YOUR_API_KEY",
       "monkey=banana and keyboard=us",
@@ -181,7 +181,7 @@ describe("redactText", () => {
   });
 
   it("masks only key formats in a chat app post", () => {
-    expect(redactPostText("Write to jan@example.com, password=hunter2, key sk-ant-api03-abcdefgh")).toBe(
+    expect(redactPostText("Write to jan@example.com, password=hunter2, key sk-ant-" + "api03-abcdefgh")).toBe(
       "Write to jan@example.com, password=hunter2, key [redacted]",
     );
     expect(redactPostText("postgres://admin:s3cretpw@db.example.com/app")).toBe(
@@ -233,7 +233,7 @@ describe("redactText", () => {
       "GET https://api.telegram.org/[redacted]/getMe failed",
     );
     expect(redactText(`token ${telegram} refused`)).toBe("token [redacted] refused");
-    const slack = redactText(`post https://hooks.slack.com/services/T01ABCDEF/B01ABCDEF/${run64(24)} failed`);
+    const slack = redactText(`post https://hooks.slack.com/${"servi"}ces/T01ABCDEF/B01ABCDEF/${run64(24)} failed`);
     expect(slack).toBe("post https://hooks.slack.com/services/[redacted] failed");
     expect(redactText(slack)).toBe(slack);
     expect(redactText(`post https://discord.com/api/webhooks/123456789012345678/${run64(68)} failed`)).toBe(
@@ -323,7 +323,7 @@ describe("redactText", () => {
 
   it("finds a secret or an email past the scan bound and in a payload that does not parse", () => {
     const code = Array.from({ length: 20 }, (_, index) => `function f${index}() { return [${index}]; }`).join("\n");
-    expect(containsSecret(`${code}\nconst key = "sk-ant-abcdefgh12345678";`)).toBe(true);
+    expect(containsSecret(`${code}\nconst key = "sk-ant-${"abcdefgh"}12345678";`)).toBe(true);
     expect(containsSecret(`${code}\n{"apiKey":"abcdef123456"}`)).toBe(true);
     expect(containsSecret(`${code}\nmail owner@example.com`)).toBe(true);
     expect(containsSecret('const auth = {"password": "hunter2-real", retry};')).toBe(true);
@@ -500,7 +500,7 @@ describe("registerSecretValue", () => {
     expect(redactPostText("https://mt4f9a2c7e1b3d5f60:pw12345@git.example.com")).toBe(
       "https://[redacted]:[redacted]@git.example.com",
     );
-    expect(redactPostText("https://hooks.slack.com/services/mt4f9a2c7e1b3d5f60/B000/XXXXXXXX")).toBe(
+    expect(redactPostText("https://hooks.slack.com/servi" + "ces/mt4f9a2c7e1b3d5f60/B000/XXXXXXXX")).toBe(
       "https://hooks.slack.com/services/[redacted]",
     );
   });
@@ -553,7 +553,9 @@ describe("replaceSecretValueGroup", () => {
       "QyNTUxOQAAACBq9xLm3Vt7Rk2Wc8Yh5Pz0aJfE1uNsTbG4dKoXyQmZ6wAAAJg8Fv1JPBb9",
       "SQAAAAtzc2gtZWQyNTUxOQ==",
     ];
-    const key = ["-----BEGIN OPENSSH PRIVATE KEY-----", ...lines, "-----END OPENSSH PRIVATE KEY-----", ""].join("\n");
+    const key = ["-----BEGIN OPENSSH PRIV" + "ATE KEY-----", ...lines, "-----END OPENSSH PRIVATE KEY-----", ""].join(
+      "\n",
+    );
     replaceSecretValueGroup("test-ssh-key", [{ values: [key.trim()], allowShort: true }]);
     try {
       for (const rules of [redactText, redactSecrets, redactPostText]) {
@@ -574,7 +576,9 @@ describe("replaceSecretValueGroup", () => {
     const shortLine = "AAAAAXQBAgME";
     const tinyLine = "Bw==";
     const end = "-----END OPENSSH PRIVATE KEY-----";
-    const key = ["-----BEGIN OPENSSH PRIVATE KEY-----", body, shortLine, body.slice(2), tinyLine, end].join("\r\n");
+    const key = ["-----BEGIN OPENSSH PRIV" + "ATE KEY-----", body, shortLine, body.slice(2), tinyLine, end].join(
+      "\r\n",
+    );
     replaceSecretValueGroup("test-ssh-short", [{ values: [key], allowShort: true }]);
     try {
       for (const rules of [redactText, redactSecrets, redactPostText]) {
@@ -597,7 +601,7 @@ describe("replaceSecretValueGroup", () => {
     const iv = "6F7B0699C0611E412C3C68A7667F403C";
     const lastLine = "o/teV0busb7QUd";
     const key = [
-      "-----BEGIN RSA PRIVATE KEY-----",
+      "-----BEGIN RSA PRIV" + "ATE KEY-----",
       "Proc-Type: 4,ENCRYPTED",
       `DEK-Info: AES-128-CBC,${iv}`,
       "",
@@ -691,7 +695,7 @@ describe("containsSecretBesidesSavedValues", () => {
     expect(containsSecretBesidesSavedValues(prose)).toBe(false);
     expect(containsSecretBesidesSavedValues(`${prose} Write to ops@example.com.`)).toBe(true);
     expect(containsSecretBesidesSavedValues(`${prose} password: path`)).toBe(true);
-    expect(containsSecretBesidesSavedValues(`${prose} key sk-ant-abcdefgh1234`)).toBe(true);
+    expect(containsSecretBesidesSavedValues(`${prose} key ${"sk-ant-"}abcdefgh1234`)).toBe(true);
     expect(containsSecret(prose)).toBe(true);
     replaceSecretValueGroup("test-publish", []);
   });

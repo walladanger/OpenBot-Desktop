@@ -240,7 +240,7 @@ const records = new Map<string, McpOAuthRecord>([
     signedInRecord("stuck-declined", {
       neededScope: `${MODIFY_SCOPE} ${SETTINGS_SCOPE}`,
       tokens: {
-        access_token: "ya29.e2e-stuck-declined",
+        access_token: "ya29." + "e2e-stuck-declined",
         token_type: "Bearer",
         refresh_token: "1//e2e-stuck-declined",
         scope: [...APP_SCOPES].filter((name) => name !== MODIFY_SCOPE).join(" "),

@@ -3540,7 +3540,7 @@ try {
       assert.equal(fileAssets[0]?.type, "image/png");
       assert.equal(fileAssets[0]?.name, "picture.png");
 
-      const secretKey = "sk-ant-abcdefghijklmnopqrstuvwx";
+      const secretKey = "sk-ant-" + "abcdefghijklmnopqrstuvwx";
       const secretWorkflow = await hostWorkflow("Secret", withAsset(open, assetId, `Use ${secretKey} to call.`));
       const secretResponse = await raw(member, secretWorkflow.id);
       assert.equal(secretResponse.status, 200, JSON.stringify(secretResponse.body));

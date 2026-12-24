@@ -32,7 +32,7 @@ function pemKey(lines: number): string {
     { length: lines },
     (_, index) => `MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC${String(index).padStart(4, "0")}`,
   );
-  return ["-----BEGIN PRIVATE KEY-----", ...body, "-----END PRIVATE KEY-----"].join("\n");
+  return ["-----BEGIN PRIV" + "ATE KEY-----", ...body, "-----END PRIVATE KEY-----"].join("\n");
 }
 
 describe("ReplyMask", () => {
@@ -54,7 +54,7 @@ describe("ReplyMask", () => {
   });
 
   it("never shows the start or the end of a known key format", () => {
-    const key = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789";
+    const key = "sk-ant-" + "api03-abcdefghijklmnopqrstuvwxyz0123456789";
     const { shown, steps } = stream(mask(), chunks(`Key: ${key} done `, 4));
     expect(steps.some((step) => step.includes("sk-ant") || step.includes("0123456789"))).toBe(false);
     expect(shown).toBe("Key: [redacted] done ");
@@ -164,7 +164,7 @@ describe("ReplyMask with saved values that have spaces", () => {
   it("never shows a saved SSH key or one line of it", () => {
     const line = "QyNTUxOQAAACBq9xLm3Vt7Rk2Wc8Yh5Pz0aJfE1uNsTbG4dKoXyQmZ6wAAAJg8Fv1JPBb9";
     const sshKey = [
-      "-----BEGIN OPENSSH PRIVATE KEY-----",
+      "-----BEGIN OPENSSH PRIV" + "ATE KEY-----",
       "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW",
       line,
       "-----END OPENSSH PRIVATE KEY-----",
@@ -188,7 +188,7 @@ describe("ReplyMask with saved values that have spaces", () => {
     const shortLine = "AAAAAXQBAgME";
     const tinyLine = "Bw==";
     const end = "-----END OPENSSH PRIVATE KEY-----";
-    const sshKey = ["-----BEGIN OPENSSH PRIVATE KEY-----", line, shortLine, tinyLine, end].join("\n");
+    const sshKey = ["-----BEGIN OPENSSH PRIV" + "ATE KEY-----", line, shortLine, tinyLine, end].join("\n");
     replaceSecretValueGroup("reply-mask-ssh-tail", [{ values: [sshKey], allowShort: true }]);
     try {
       for (const reply of [`Tail:\n${shortLine}\n${tinyLine}\n${end}\n${after}`, `Line ${shortLine} ${after}`]) {

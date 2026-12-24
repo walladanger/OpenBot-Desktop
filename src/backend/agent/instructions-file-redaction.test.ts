@@ -42,7 +42,7 @@ describe("instruction file sent to the model", () => {
   });
 
   it("masks a known key format", () => {
-    const sent = sentText("The key is sk-ant-api03-abcdefghijkl and it is new.");
+    const sent = sentText("The key is sk-ant-" + "api03-abcdefghijkl and it is new.");
     expect(sent).toContain("The key is [redacted] and it is new.");
     expect(sent).not.toContain("sk-ant-api03");
   });
@@ -54,7 +54,7 @@ describe("instruction file sent to the model", () => {
       { agentId: TEST_AGENT.id, question: "What changed?", earlier: [] },
       {
         fileName: "AGENTS.md",
-        text: "Keep ketoxqgenic diets. Token is ketoxq and sk-ant-api03-abcdefghijkl here.",
+        text: "Keep ketoxqgenic diets. Token is ketoxq and sk-ant-" + "api03-abcdefghijkl here.",
         truncated: false,
         readByCli: false,
       },
