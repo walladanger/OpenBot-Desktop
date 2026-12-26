@@ -1,0 +1,251 @@
+import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { EventEmitter } from "node:events";
+import type { KeyOnlyProviderId } from "@openbot/contracts/agent-providers";
+import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
+import { userErrorMessage } from "@openbot/user-errors";
+import { Effect } from "effect";
+import { RequestTimeoutError } from "./agent-client";
+import { LineSplitter } from "./jsonl";
+import { isDeniedWriteLine, type SpawnTarget, WORKSPACE_ONLY_HINT, withWorkspaceOnlyHint } from "./process-confinement";
+import { limitProcessOutputDrain } from "./process-launch";
+import {
+  type ProviderClientOperationError,
+  providerFailure,
+  toProviderClientOperationError,
+} from "./provider-client-effects";
+import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP, withParentDeathSignal } from "./provider-process-group";
+import { registerProviderProcess } from "./provider-processes";
+import { createDiagnosticStream } from "./stderr-diagnostics";
+import { stopWindowsProcessTree } from "./windows-process-tree";
+
+export const PI_REQUEST_TIMEOUT_MS = 30_000;
+const logger = createOpenBotLogger("provider-runtime");
+
+function piRecord(line: string): DynamicRecord | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(line);
+  } catch {
+    return null;
+  }
+  return isDynamicRecord(value) && typeof value.type === "string" ? value : null;
+}
+
+const PI_EXTENSION_FAILURE = /^(?:Error:\s*)?(Failed to load extension\b.*)$/u;
+const PI_FAILURE_DETAIL_LIMIT = 500;
+const DENIED_WRITE_REASON_LIMIT = 200;
+const DENIED_EXTENSION_DETAIL_LIMIT = 90;
+const DENIED_WRITE_CODE = /\bEPERM\b(?::?\s*operation not permitted)?/giu;
+const QUOTED_FOLDER = /(["'`])~?\/(?:[^"'`\n]*?\/)?((?:[^"'`/\n]+\/index\.)?[^"'`/\n]+)\1/gu;
+const PLAIN_FOLDER = /(^|[\s(=])~?\/(?:[^\s/"'`]+\/)+/gu;
+const EXTENSION_FAILURE_WORDS = /\bFailed to load extension:?\s*/gu;
+
+function shortDeniedWrite(line: string, limit: number): string {
+  return line
+    .replace(DENIED_WRITE_CODE, "operation not permitted")
+    .replace(QUOTED_FOLDER, "$1$2$1")
+    .replace(PLAIN_FOLDER, "$1")
+    .replace(EXTENSION_FAILURE_WORDS, "")
+    .slice(0, limit);
+}
+
+function deniedWriteMessage(reason: string): string {
+  const shown = userErrorMessage(withWorkspaceOnlyHint(reason), "");
+  return shown.endsWith(WORKSPACE_ONLY_HINT) ? shown : sourceText("error.provider.piWorkspaceOnlyBlocked");
+}
+
+function piExitFailure(extensionFailure: string | null, deniedWrite: string | null): string | null {
+  if (extensionFailure === null)
+    return deniedWrite === null ? null : deniedWriteMessage(shortDeniedWrite(deniedWrite, DENIED_WRITE_REASON_LIMIT));
+  const denied = deniedWrite !== null && isDeniedWriteLine(extensionFailure);
+  const text = sourceText("error.provider.piExtensionFailed", {
+    detail: denied
+      ? shortDeniedWrite(extensionFailure, DENIED_EXTENSION_DETAIL_LIMIT)
+      : extensionFailure.slice(0, PI_FAILURE_DETAIL_LIMIT),
+  });
+  return denied ? deniedWriteMessage(text) : text;
+}
+
+export class PiProcessClosedError extends Error {}
+
+export class PiRpc extends EventEmitter<{ record: [DynamicRecord]; diagnostic: [string]; exit: [Error] }> {
+  readonly #pending = new Map<string, (result: Effect.Effect<DynamicRecord, ProviderClientOperationError>) => void>();
+  #child: ChildProcessWithoutNullStreams | null = null;
+  #stopping = false;
+  constructor(
+    private readonly redact: (text: string) => string,
+    private readonly provider: "pi" | KeyOnlyProviderId = "pi",
+  ) {
+    super();
+  }
+
+  start(target: SpawnTarget, cwd: string, env: NodeJS.ProcessEnv, confined: boolean): void {
+    if (this.#child) throw new Error("Pi process is already running.");
+    const launch = withParentDeathSignal(target.command, target.args, { cwd, env });
+    const child = spawn(launch.command, launch.args, {
+      cwd,
+      env,
+      stdio: "pipe",
+      windowsHide: true,
+      windowsVerbatimArguments: target.windowsVerbatimArguments,
+      detached: PROVIDER_PROCESS_GROUP,
+    });
+    this.#child = child;
+    registerProviderProcess(child, this.provider);
+    endProcessGroupOnExit(child);
+    limitProcessOutputDrain(child);
+    const lines = new LineSplitter(() => new Error("Pi RPC record is too large."));
+    let extensionFailure: string | null = null;
+    let deniedWrite: string | null = null;
+    const diagnostics = createDiagnosticStream({
+      redact: this.redact,
+      emit: (line) => {
+        extensionFailure ??= PI_EXTENSION_FAILURE.exec(line.trim())?.[1] ?? null;
+        if (confined && isDeniedWriteLine(line)) deniedWrite ??= line.trim();
+        this.emit("diagnostic", line);
+      },
+    });
+    let failed = false;
+    const fail = (error: Error) => {
+      if (failed) return;
+      failed = true;
+      const message = this.redact(error.message);
+      const safe =
+        error instanceof PiProcessClosedError && !this.#stopping
+          ? new PiProcessClosedError(message)
+          : new Error(message);
+      for (const resume of this.#pending.values()) resume(Effect.fail(providerFailure(safe)));
+      this.#pending.clear();
+      if (!this.#stopping) this.emit("exit", safe);
+    };
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => diagnostics.push(chunk));
+    child.stdin.on("error", fail);
+    child.once("error", fail);
+    child.once("close", (code, signal) => {
+      diagnostics.flush();
+      const failure = code !== 0 && signal === null ? piExitFailure(extensionFailure, deniedWrite) : null;
+      fail(
+        failure === null
+          ? new PiProcessClosedError(`Pi process closed (${signal ?? code ?? "unknown"}).`)
+          : new Error(failure),
+      );
+      if (this.#child === child) this.#child = null;
+    });
+    let skippedLine = false;
+    child.stdout.on("data", (chunk: Buffer) => {
+      try {
+        for (const bytes of lines.push(chunk)) {
+          const line = bytes.toString("utf8");
+          const record = line.trim() ? piRecord(line) : null;
+          if (record) this.#record(record);
+          else if (line.trim() && !skippedLine) {
+            skippedLine = true;
+            logger.warn("Pi wrote a stdout line that is not an RPC record. OpenBot skips such lines.", {
+              provider: this.provider,
+              length: line.length,
+            });
+          }
+        }
+      } catch {
+        fail(new Error("Pi returned an invalid RPC record."));
+        child.kill("SIGTERM");
+      }
+    });
+  }
+
+  #record(value: DynamicRecord): void {
+    if (value.type !== "response") {
+      this.emit("record", value);
+      return;
+    }
+    if (typeof value.id !== "string") return;
+    const resume = this.#pending.get(value.id);
+    if (!resume) return;
+    this.#pending.delete(value.id);
+    if (value.success === true) resume(Effect.succeed(isDynamicRecord(value.data) ? value.data : {}));
+    else
+      resume(
+        Effect.fail(
+          providerFailure(new Error(this.redact(typeof value.error === "string" ? value.error : "Pi request failed."))),
+        ),
+      );
+  }
+
+  readonly request = Effect.fn("PiRpc.request")(function* (
+    this: PiRpc,
+    command: DynamicRecord,
+    timeoutMs: number | null = PI_REQUEST_TIMEOUT_MS,
+  ) {
+    const id = randomUUID();
+    return yield* Effect.callback<DynamicRecord, ProviderClientOperationError>((resume) => {
+      const timer =
+        timeoutMs === null
+          ? undefined
+          : setTimeout(() => {
+              this.#pending.delete(id);
+              resume(Effect.fail(providerFailure(new RequestTimeoutError("Pi", String(command.type)))));
+            }, timeoutMs);
+      this.#pending.set(id, (result) => {
+        clearTimeout(timer);
+        resume(result);
+      });
+      try {
+        this.send({ ...command, id });
+      } catch (cause) {
+        clearTimeout(timer);
+        this.#pending.delete(id);
+        resume(Effect.fail(providerFailure(cause)));
+      }
+      return Effect.sync(() => {
+        clearTimeout(timer);
+        this.#pending.delete(id);
+      });
+    });
+  });
+
+  send(record: DynamicRecord): void {
+    const child = this.#child;
+    if (!child || child.stdin.destroyed || child.stdin.writableEnded) throw new Error("Pi is not running.");
+    child.stdin.write(`${JSON.stringify(record)}\n`);
+  }
+
+  readonly stop = Effect.fn("PiRpc.stop")(function* (this: PiRpc) {
+    this.#stopping = true;
+    const child = this.#child;
+    if (!child) return;
+    if (process.platform === "win32") {
+      yield* stopWindowsProcessTree(child).pipe(toProviderClientOperationError);
+      return;
+    }
+    yield* Effect.callback<void, ProviderClientOperationError>((resume) => {
+      if (child.exitCode !== null || child.signalCode !== null) {
+        resume(Effect.void);
+        return;
+      }
+      const signal = (value: NodeJS.Signals) => {
+        try {
+          if (child.pid) process.kill(-child.pid, value);
+        } catch {}
+      };
+      const terminate = setTimeout(() => signal("SIGTERM"), 1_000);
+      const kill = setTimeout(() => signal("SIGKILL"), 3_000);
+      const closed = () => {
+        clearTimeout(terminate);
+        clearTimeout(kill);
+        signal("SIGKILL");
+        resume(Effect.void);
+      };
+      child.once("close", closed);
+      child.stdin.end();
+      return Effect.sync(() => {
+        clearTimeout(terminate);
+        clearTimeout(kill);
+        child.off("close", closed);
+      });
+    });
+  }, Effect.uninterruptible);
+}

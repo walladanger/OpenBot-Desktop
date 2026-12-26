@@ -1,0 +1,9 @@
+{
+  "upstream": "https://github.com/nightly-labs/openbot.git",
+  "branch": "main",
+  "remove": ["apps/mobile/", "apps/mobile-updates/", ".github/"],
+  "removeExcept": ["apps/mobile/CHANGELOG.md"],
+  "own": [".fork/", ".github/workflows/upstream-sync.yml", "README.md", "FORK.md"],
+  "postSync": ["node", ".fork/post-sync.mjs"],
+  "check": "bun run desktop:typecheck"
+}
