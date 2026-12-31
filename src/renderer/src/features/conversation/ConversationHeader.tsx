@@ -199,7 +199,9 @@ export function ConversationHeader() {
         }
         threads={
           <Show when={props.threads}>
-            {(threads) => <ThreadHeader {...threads().header} onNew={startNewThread} onMoveToSide={moveThreadToPanel} />}
+            {(threads) => (
+              <ThreadHeader {...threads().header} onNew={startNewThread} onMoveToSide={moveThreadToPanel} />
+            )}
           </Show>
         }
         pinnedMessages={pinnedMessages()}
