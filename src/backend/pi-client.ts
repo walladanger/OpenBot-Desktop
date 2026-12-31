@@ -11,6 +11,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, type LogValue, redactSecrets, redactText } from "@openbot/logging";
 import { type CauseCode, classifyFailure, httpStatusCause, structuredCause } from "@openbot/telemetry";
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Schema, Scope, Semaphore } from "effect";
+import { piThinkingRequested } from "./agent/chat-defaults";
 import { CONTEXT_COMPACTION_THRESHOLD } from "./agent/context-compaction";
 import { withoutTurnContext } from "./agent/developer-instructions";
 import { secretElicitationField } from "./agent/prompts";
@@ -1149,7 +1150,8 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         ),
       );
     const effort = getString(params, "effort") ?? getString(params, "reasoningEffort");
-    if (effort)
+    // The product default is low. Sending it turns thinking on for a plain chat.
+    if (effort && piThinkingRequested(effort))
       yield* piSetupRequest(thread.rpc, this.provider, {
         type: "set_thinking_level",
         level: effort === "none" ? "off" : effort,

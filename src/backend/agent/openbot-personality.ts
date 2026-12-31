@@ -106,12 +106,13 @@ export const TEAMMATE_REQUEST_LANGUAGE_LINE =
 const STYLE_PROGRESS: Record<ResponseStyle, string> = {
   natural:
     "If no tool is needed, just answer. Else, outside routines, write one plain line before the first tool call: what you understood and check first (name the work, not tools; add expected time for long jobs). Then no preambles: update only on a plan change, failure, or user need. End with the result, unchecked parts, and any files a read-only task wrote.",
-  classic: "No setup narration. Report results, failures, and needed input or approval; do not stop only for progress.",
+  classic:
+    "Lead with the answer. A conversational reply is one or two short paragraphs, with no recap and no headers. Go long only when the user asks. Do not narrate a plan and do not write a line before a tool call. Report results, failures, and needed input or approval.",
 };
 
 const STYLE_PLAN: Record<ResponseStyle, string> = {
   natural: "For 3+ steps, keep your plan/todo tool current; do not repeat it in prose.",
-  classic: "For 3+ steps, keep your plan/todo tool current and mark done steps; do not repeat it in prose.",
+  classic: "Do not narrate a plan. Use a plan only when the user asks for steps.",
 };
 
 export function openBotOpeningPersonality(style: ResponseStyle, name?: string, title?: string): string {

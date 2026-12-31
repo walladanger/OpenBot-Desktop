@@ -159,7 +159,7 @@ interface ThreadRead {
 }
 
 const COMPUTER_USE_RULES = {
-  ready: `Use ${COMPUTER_USE_MCP_SERVER_NAME} for every GUI task`,
+  ready: `Use ${COMPUTER_USE_MCP_SERVER_NAME} for a GUI task outside the embedded browser`,
   "not-ready": "Computer Use is on for you, but it is not ready",
   "not-in-task": "Computer Use is not available in this task",
   off: "The user turned Computer Use off for you",

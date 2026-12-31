@@ -204,7 +204,7 @@ function providerEntry(provider: CustomProviderConfig): OpenCodeProviderEntry {
       provider.models.map((model) => {
         const key = customModelKey(provider.id, model.id);
         const entry = {
-          ...modelEntry(model, model.reasoningEfforts ?? provider.endpointEfforts?.get(model.id)),
+          ...modelEntry(provider, model, model.reasoningEfforts ?? provider.endpointEfforts?.get(model.id)),
           provider: { npm },
         };
         return [key, key === model.id ? entry : { id: model.id, ...entry }];
@@ -215,19 +215,44 @@ function providerEntry(provider: CustomProviderConfig): OpenCodeProviderEntry {
 
 const DEFAULT_OUTPUT_LIMIT = 16_384;
 
+/**
+ * The context OpenBot writes for Ollama when the saved model has none.
+ * Absent, OpenCode assumes 200,000 tokens and a 24 GB card reloads or fails.
+ */
+export const OLLAMA_CONTEXT_WINDOW = 8_192;
+
+/** True for the local Ollama OpenAI-compatible address on port 11434. */
+export function isOllamaBaseUrl(baseUrl: string): boolean {
+  const url = URL.parse(baseUrl);
+  if (!url) return false;
+  const host = url.hostname.replace(/^\[|\]$/gu, "");
+  return (host === "127.0.0.1" || host === "localhost" || host === "::1") && url.port === "11434";
+}
+
+/** The window to give a custom model: the saved one, else 8192 for Ollama, else none. */
+export function customModelContextWindow(
+  provider: CustomProviderConfig,
+  model: CustomProviderModel,
+): number | undefined {
+  if (model.contextWindow !== undefined) return model.contextWindow;
+  return isOllamaBaseUrl(provider.baseUrl) || provider.id === "ollama" ? OLLAMA_CONTEXT_WINDOW : undefined;
+}
+
 export function customModelOutputLimit(model: CustomProviderModel, contextWindow: number): number {
   return model.maxOutput ?? Math.min(DEFAULT_OUTPUT_LIMIT, Math.floor(contextWindow / 2));
 }
 
 function modelEntry(
+  provider: CustomProviderConfig,
   model: CustomProviderModel,
   efforts: readonly CustomProviderReasoningEffort[] | undefined,
 ): OpenCodeModelEntry {
+  const contextWindow = customModelContextWindow(provider, model);
   return {
     name: model.name,
-    ...(model.contextWindow === undefined
+    ...(contextWindow === undefined
       ? {}
-      : { limit: { context: model.contextWindow, output: customModelOutputLimit(model, model.contextWindow) } }),
+      : { limit: { context: contextWindow, output: customModelOutputLimit(model, contextWindow) } }),
     ...(efforts === undefined
       ? {}
       : { variants: Object.fromEntries(efforts.map((effort) => [effort, { reasoningEffort: effort }])) }),

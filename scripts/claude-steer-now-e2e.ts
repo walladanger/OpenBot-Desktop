@@ -60,12 +60,12 @@ const progressEvents: Array<{ detail: string; activity: string | null; running: 
 const WRITE_PROGRESS = { detail: sourceText("status.agent.changesMaking"), activity: "editing", running: true };
 const STOPPED_WRITE_PROGRESS = { detail: sourceText("status.messaging.working"), activity: null, running: false };
 const KEY_CARD_TITLE = "Key for the steer check";
-const HELD_HOST_TOOL = HELD_TAKEOVER ? "tool_call" : HELD_API_KEY ? "request_api_key" : "list_agents";
+const HELD_HOST_TOOL = HELD_TAKEOVER ? "tool_call" : HELD_API_KEY ? "request_api_key" : "tool_search";
 const HELD_HOST_ARGUMENTS = HELD_TAKEOVER
   ? { name: "openbot_browser.request_takeover", arguments: { tabId: "tab-1", reason: "sign-in-blocked" } }
   : HELD_API_KEY
     ? { name: "E2E_STEER_KEY", title: KEY_CARD_TITLE }
-    : {};
+    : { query: "list agents" };
 const heldHostToolCalls: Array<{ signal: AbortSignal; answer: (result: unknown) => void }> = [];
 
 function recordHeldTool(notification: AppServerNotification): void {
