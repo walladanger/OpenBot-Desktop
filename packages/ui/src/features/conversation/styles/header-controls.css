@@ -490,13 +490,13 @@
   padding: 9px 7px;
 }
 
-.provider-model-popover[data-side="top"] .provider-model-rail {
-  justify-content: flex-end;
-}
-
 .provider-model-resizable .provider-model-rail {
   overflow-y: auto;
   padding-bottom: 18px;
+}
+
+.provider-model-popover[data-side="top"] .provider-model-rail {
+  justify-content: flex-end;
 }
 
 .provider-model-rail-tabs {
