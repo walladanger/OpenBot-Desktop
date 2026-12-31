@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { inspectAutomation } from "./automation-diagnostics.mjs";
 import {
   identifier,
   jsonRequest,
@@ -29,9 +30,10 @@ async function automation(path, { method = "GET", body } = {}, dir = defaultDir(
   try {
     base = origin(await readFile(join(dir, "url"), "utf8"));
     token = secret((await readPrivate(join(dir, "token"))).trim());
-  } catch {
+  } catch (error) {
+    const reason = redact(error instanceof Error ? error.message : String(error));
     throw Error(
-      "OpenBot local automation is unavailable. Start OpenBot and enable Local scripts for the intended support agent.",
+      `OpenBot local automation is unavailable. Start OpenBot and enable Local scripts for the intended support agent. (${reason})`,
     );
   }
   return jsonRequest(base + path, { method, body, token });
@@ -146,16 +148,14 @@ export async function callTool(name, a = {}, automationDir = defaultDir()) {
     case "pending_requests":
       return automation(`/v1/agents/${identifier(a.agent_id)}/pending`, {}, automationDir);
     case "connection_status": {
+      const automationDetails = await inspectAutomation(automationDir);
       const result = {
-        local: "unavailable",
+        local: automationDetails.state === "connected" ? "connected" : "unavailable",
+        automationDetails,
         team: "unavailable",
         inference: "not-running",
         hostTest: "requires-live-Windows-host",
       };
-      try {
-        await automation("/v1/agents", {}, automationDir);
-        result.local = "connected";
-      } catch {}
       try {
         await teamRequest("/v1/agents");
         result.team = "connected";
