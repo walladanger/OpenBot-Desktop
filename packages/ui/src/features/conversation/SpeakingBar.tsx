@@ -1,0 +1,39 @@
+import { Button } from "@openbot/ui";
+import type { AgentProfile } from "@openbot/ui/data";
+import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
+import { StopIcon } from "@openbot/ui/features/conversation/ConversationIcons";
+import { VoiceWaveform } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
+import { useText } from "@openbot/ui/text";
+import { AmbientMotion } from "../../ambient-motion";
+import { documentFocused } from "../../document-focus";
+
+export interface SpeakingBarProps {
+  agent: AgentProfile;
+  caption: string;
+  levels: readonly number[];
+  onStop: () => void;
+}
+
+export function SpeakingBar(props: SpeakingBarProps) {
+  const { t } = useText();
+  return (
+    <section class="speaking-bar" aria-label={t("conversation.speech.label", { name: props.agent.name })}>
+      <AmbientMotion when={documentFocused()}>
+        <AgentAvatar agent={props.agent} mood="responded" motion="always" class="speaking-bar-avatar" />
+      </AmbientMotion>
+      <VoiceWaveform levels={props.levels} class="speaking-bar-waveform" />
+      <p class="speaking-bar-caption">{props.caption}</p>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        class="speaking-bar-stop"
+        aria-label={t("conversation.speech.stop")}
+        title={t("conversation.speech.stop")}
+        onClick={() => props.onStop()}
+      >
+        <StopIcon />
+      </Button>
+    </section>
+  );
+}
