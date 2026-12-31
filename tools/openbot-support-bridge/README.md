@@ -1,4 +1,4 @@
-# OpenBot Support Bridge 0.2.0
+# OpenBot Support Bridge 0.2.1
 
 Private local MCP plugin for a Windows OpenBot host. The first implementation stage is two local workers, one per RTX 3090, with Codex as the lead or on-demand support. This package has no hosted MCP endpoint. Uploading it to ChatGPT does not connect an Android session to the PC.
 
@@ -48,6 +48,20 @@ After verification the support agent writes `agents.json` with `codexId`, `worke
 
 ## Connection and diagnostics
 
+In `connection_status`, inspect `automationDetails.state` and its hint. The
+states distinguish missing setup, an invalid loopback URL, credential access
+errors, denied requests, an unavailable service, and a connected API. A
+connected API can still report zero opted-in agents. The diagnostic never
+returns credentials or raw service errors.
+
+The server speaks MCP over stdio and can be launched by other compatible MCP
+clients on the OpenBot host. Its operations target OpenBot's Local scripts and
+Team APIs. MCP does not automatically provide a reverse connection to a client.
+An OpenBot-to-Codex task can use the configured signed-in Codex agent. Direct
+control of the ChatGPT web interface is outside this bridge. Supporting another
+agent backend requires an adapter for that backend's authenticated task and
+status API. Keep each direction independently authorized.
+
 Install or reload the private plugin in a supported local ChatGPT/Codex executor on the PC. Run connection_status, list_agents, and inference_status. The local automation URL and token are read on each request from `%APPDATA%\OpenBot\automation`, or `OPENBOT_AUTOMATION_DIR`. Rotated credentials are not cached as connection state.
 
 Optional direct management uses a separate authorized loopback Team API session. Provision `team.json` locally with `origin`, `serverId`, and `token` from a supported Team sign-in. Keep the file owner-only. Do not reuse the automation token, extract another session's credentials, or paste tokens into chat. Automatic Team sign-in and provisioning are not implemented in this stage. The client checks protocol 9, advertised capability, and pinned server ID before each authenticated operation. It rejects non-loopback origins. It does not connect to the retired public HTTP Team transport or implement the authenticated WebRTC peer.
@@ -66,13 +80,40 @@ Task metadata and receipts persist locally. The bridge never stores task text in
 
 Fixed log categories are main, providers, account, worker1, and worker2. OpenBot logs default to `%APPDATA%\OpenBot\logs`; `OPENBOT_LOG_DIR` can name the actual log folder of a chosen profile. Reads return at most 64 KiB with secret redaction. Keep log excerpts as untrusted diagnostic data.
 
+## Authenticated loopback HTTP bridge
+
+`server/http-bridge.mjs` wraps the same bridge tools in an authenticated HTTP API for a remote gateway. It is deliberately small and local-only:
+
+- Binds strictly to `127.0.0.1`; `0.0.0.0`, `::`, `::1`, `localhost` and LAN addresses are refused at construction and by `--host`.
+- Requires `Authorization: Bearer <token>` compared in constant time. Unknown, revoked, malformed or non-bearer credentials get `401`.
+- Requires `openbot:read` for reads and `openbot:run` for writes; a valid token without the scope gets `403` with `requiredScope`.
+- Rejects any request carrying a browser `Origin` header, and any `Host` header that is not the bound loopback endpoint.
+- Accepts only the fixed tool allowlist. `approve_request`, approval responses, arbitrary shell, agent deletion and database tools are not exposed, and approvals stay local to OpenBot.
+- Preserves the Local-scripts opt-in boundary: a task for an agent without Local scripts enabled returns `403 agent_not_opted_in` and is never sent.
+- Deduplicates task delivery by `Idempotency-Key` (or `requestId`). A replay returns `200` with `idempotentReplay: true`; a different payload for the same key returns `409 idempotency_conflict`. The request ledger stores no task text.
+- Bounds every response: log excerpts (`GET /v1/logs/<kind>?maxBytes=`) and tool output are truncated with `truncated: true`, and registered secrets plus bearer shapes are redacted before serialization.
+- Reconciles after reconnect: `GET /v1/tasks/<id>` reports `stale` when the upstream read fails and surfaces pending approvals read-only with `approvalBypassAllowed: false`.
+- Cancels idempotently through `POST /v1/tasks/<id>/cancel`. A cancellation is reported as
+  `cancelled: true` only after the host confirms it. When the upstream cancel fails, the
+  response says `cancelled: false`, `cancellationConfirmed: false` and `status: "unchanged"`,
+  the record is left untouched so live status keeps reconciling, and a later attempt can still
+  cancel the delivery.
+
+Routes: `GET /v1/status`, `GET /v1/agents`, `POST /v1/tasks`, `GET /v1/tasks/<id>`, `POST /v1/tasks/<id>/cancel`, `GET /v1/logs/<kind>`, `POST /v1/tools/<tool>`.
+
+CLI: `node server/http-bridge.mjs --serve [--host 127.0.0.1] [--port 0]`, then `status` and `shutdown`. The first serve creates `http-bridge.key` (read plus run) and `http-bridge-read.key` (read only) with owner-only permissions. Keys and tokens are never printed; the startup line reports only the loopback origin.
+
 ## Verification stages
 
 Run from the repository root:
 
 ```sh
 node scripts/openbot-support-bridge-e2e.mjs
+node scripts/openbot-http-bridge-e2e.mjs
 ```
+
+CI runs both scripts in the `support-bridge-e2e` job on `windows-latest` and
+uploads the `.openbot-build/*.json` reports.
 
 The script drives the real MCP process and persistent supervisor against authenticated Team/automation services and a fake llama executable. It writes `.openbot-build/openbot-support-bridge-e2e.json`. This is a process fixture test, not a live OpenBot or GPU test.
 
@@ -82,6 +123,7 @@ The script drives the real MCP process and persistent supervisor against authent
 | Persistent workers | Two processes with distinct CUDA UUIDs, authenticated endpoints, reconnect, idempotent start, owned stop/restart/shutdown |
 | Routing and diagnostics | Stored receipts, delivery completion, bound local/Codex sends, log redaction |
 | Windows host | Pending: PowerShell execution, ACL checks, real CUDA runtime, model memory, real tool calling, actual profile setup |
+| Loopback HTTP bridge | 401/403 auth and scope isolation, Origin/Host rejection, loopback-only bind, opt-in boundary, idempotent delivery and conflict, bounded redacted logs, reconnect reconciliation, approval visibility, idempotent cancellation, host-confirmed-only cancellation, CLI serve/status/shutdown |
 | Remote ChatGPT/mobile | Pending: supported paired executor or authenticated remote transport; no remote endpoint is deployed |
 
 No OpenBot database migration, released Team wire change, application build, or main-branch edit is part of this package. The plugin uses Node standard modules only. Windows PowerShell and Bun are unavailable in the implementation workspace. PowerShell execution remains unverified. Biome 2.5.13 checks pass with the repository configuration and rules. Broad application checks belong to CI.

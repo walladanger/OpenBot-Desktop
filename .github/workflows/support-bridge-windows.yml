@@ -1,0 +1,38 @@
+name: Support bridge E2E (Windows)
+# Runs the loopback HTTP bridge against a deterministic local automation fixture, then the
+# support bridge against its process fixtures, on Windows. No Electron, display or external
+# service. Manual only: Windows runners use Actions minutes twice as fast as Linux.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  support-bridge-e2e:
+    name: Support bridge E2E
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the loopback HTTP bridge E2E test
+        run: node scripts/openbot-http-bridge-e2e.mjs
+
+      - name: Run the support bridge E2E test
+        run: node scripts/openbot-support-bridge-e2e.mjs
+
+      - name: Run the connection diagnostics unit tests
+        working-directory: tools/openbot-support-bridge/server
+        run: node --test automation-diagnostics.test.mjs
+
+      - name: Upload the support bridge E2E reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: support-bridge-e2e
+          path: .openbot-build/*.json
+          if-no-files-found: ignore
