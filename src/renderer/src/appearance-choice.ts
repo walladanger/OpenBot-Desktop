@@ -24,6 +24,7 @@ import { applyChatBackground } from "./chat-background";
 import { syncColorScheme } from "./color-scheme";
 import { syncTextStyle } from "./text-style-preference";
 import { applyThemePalette } from "./theme-palette";
+import "./portal-preset";
 import { sweepTheme } from "./theme-sweep";
 import { setWindowGlass } from "./window-glass";
 

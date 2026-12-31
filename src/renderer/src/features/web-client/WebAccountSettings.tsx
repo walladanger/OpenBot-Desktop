@@ -58,6 +58,7 @@ import { ChatBackdropSetting } from "../settings/ChatBackdropSetting";
 import { type LiveVoiceAccountChoice, LiveVoiceAccountRow } from "../settings/LiveVoiceAccountRow";
 import { LiveVoiceModelRow } from "../settings/LiveVoiceModelRow";
 import { MotionSwitches } from "../settings/MotionSwitches";
+import { PortalSchemeSettings } from "../settings/PortalSchemeSettings";
 import { createProfileActivityStore } from "../settings/profile-activity-store";
 import { renderProfileShareImage } from "../settings/profile-share-image";
 import { SettingsKeyboardTab } from "../settings/SettingsKeyboardTab";
@@ -366,6 +367,7 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                   />
                 </ItemActions>
               </Item>
+              <PortalSchemeSettings {...(modalElement ? { mount: modalElement } : {})} />
               <Item class="settings-modal-row">
                 <ItemContent>
                   <ItemTitle>{t("settings.appearance.theme.title")}</ItemTitle>

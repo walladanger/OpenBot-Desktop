@@ -4,6 +4,18 @@
   --openbot-splash-lilac: #a765dc;
   --openbot-onboarding-free: #4b3a6e;
   --openbot-onboarding-more: #b33b0c;
+  --openbot-accent: #007cf7;
+  --openbot-text-on-accent: #ffffff;
+  --openbot-portal-base: #f5f5f6;
+  --openbot-portal-mid: transparent;
+  --openbot-portal-highlight: transparent;
+  --openbot-chrome-fill: #ffffff;
+  --openbot-chrome-user-fill: #f0f0f2;
+  --openbot-chrome-border: rgba(20, 20, 20, 0.12);
+  --openbot-chrome-user-border: rgba(20, 20, 20, 0.16);
+  --openbot-send-fill: #141414;
+  --openbot-send-ink: #ffffff;
+
   --openbot-bg-canvas: #f5f5f6;
   --openbot-bg-canvas-clear: rgba(245, 245, 246, 0);
   --openbot-bg-frame: #e8e8eb;
