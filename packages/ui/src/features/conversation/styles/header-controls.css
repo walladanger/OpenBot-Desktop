@@ -438,6 +438,46 @@
   min-height: inherit;
 }
 
+/* The trigger anchors the right edge. Put the native resize grip on the left. */
+.provider-model-resizable {
+  --picker-height-limit: min(calc(100dvh - 100px), var(--kb-popper-content-available-height, 100dvh));
+  width: 560px;
+  min-width: min(320px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: 900px;
+  min-height: min(300px, var(--picker-height-limit));
+  max-height: var(--picker-height-limit);
+  direction: rtl;
+  resize: both;
+}
+
+/* Leave the native two-axis grip exposed at the lower left. */
+.provider-model-bottom-edge {
+  position: absolute;
+  inset: auto 0 0 16px;
+  height: 9px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.provider-model-bottom-edge::after {
+  content: "";
+  position: absolute;
+  inset: 3px 0 auto;
+  width: 40px;
+  height: 3px;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: var(--openbot-border);
+}
+
+.provider-model-resizable .provider-model-layout {
+  direction: ltr;
+  height: 100%;
+  max-height: none;
+}
+
 .provider-model-rail {
   display: flex;
   width: 52px;
@@ -448,6 +488,11 @@
   border-inline-end: 1px solid var(--ui-menu-edge);
   background: var(--ui-popover-frost-sunken);
   padding: 9px 7px;
+}
+
+.provider-model-resizable .provider-model-rail {
+  overflow-y: auto;
+  padding-bottom: 18px;
 }
 
 .provider-model-popover[data-side="top"] .provider-model-rail {
