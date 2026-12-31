@@ -60,6 +60,7 @@ import { LiveVoiceModelRow } from "../settings/LiveVoiceModelRow";
 import { MotionSwitches } from "../settings/MotionSwitches";
 import { createProfileActivityStore } from "../settings/profile-activity-store";
 import { renderProfileShareImage } from "../settings/profile-share-image";
+import { PortalSchemeSettings } from "../settings/PortalSchemeSettings";
 import { SettingsKeyboardTab } from "../settings/SettingsKeyboardTab";
 import type { UsagePort } from "../usage/usage-port";
 import type { WebAccountCalls } from "./web-account";
@@ -366,6 +367,7 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                   />
                 </ItemActions>
               </Item>
+              <PortalSchemeSettings {...(modalElement ? { mount: modalElement } : {})} />
               <Item class="settings-modal-row">
                 <ItemContent>
                   <ItemTitle>{t("settings.appearance.theme.title")}</ItemTitle>

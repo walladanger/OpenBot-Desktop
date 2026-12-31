@@ -41,6 +41,7 @@ export const messages = defineMessages("conversation", {
   "conversation.direct.input": "Message {name}",
   "conversation.direct.send": "Send direct message",
   "conversation.header.settings": "View agent settings",
+  "conversation.header.share": "Share",
   "conversation.header.mainChat": "Open main chat",
   "conversation.newChat.mainChatStarted": "New chat started in the main chat. This side thread did not change.",
   "conversation.header.resumeRemote": "Resume remote control",

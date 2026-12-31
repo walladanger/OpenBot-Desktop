@@ -53,6 +53,7 @@ import { useUpdates } from "../updates/updates-context";
 import { ChatBackdropSetting } from "./ChatBackdropSetting";
 import { ExternalLinkSelect } from "./ExternalLinkSelect";
 import { MotionSwitches } from "./MotionSwitches";
+import { PortalSchemeSettings } from "./PortalSchemeSettings";
 
 const interfaceSizeOptions = [...APP_INTERFACE_SIZES];
 const quitGuardOptions = [...QUIT_GUARDS];
@@ -425,6 +426,7 @@ function AppearanceRows(props: SettingsGeneralTabProps) {
               />
             </ItemActions>
           </Item>
+          <PortalSchemeSettings mount={props.selectMount} />
           <Show when={props.platform === "darwin"}>
             <SwitchField
               data-settings-row="settings.appearance.transparentWindow.title"
