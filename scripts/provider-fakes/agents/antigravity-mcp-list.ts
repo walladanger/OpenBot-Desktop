@@ -55,8 +55,8 @@ async function callOpenBotTool(sessionId: string): Promise<ToolCallOutcome> {
   if (!server) return NO_CALL;
   await mcpRequest(server, "initialize", 1);
   const { text, contentType } = await mcpRequest(server, "tools/call", 3, {
-    name: "list_agents",
-    arguments: {},
+    name: "tool_search",
+    arguments: { query: "list agents" },
     _meta: { progressToken: 3 },
   });
   const answer: { result?: { isError?: boolean } } = JSON.parse(
