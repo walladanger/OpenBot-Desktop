@@ -65,10 +65,14 @@ async function createFakeLlamaExecutable(dir) {
     "const ppid = Number(process.env.FAKE_LLAMA_PPID || 0);",
     "if (ppid > 0) setInterval(() => { try { process.kill(ppid, 0); } catch { stop(); } }, 40).unref();",
     "process.on('SIGTERM', stop);",
-    "process.stdin.on('error', stop);",
-    "process.stdin.resume();",
-    "process.stdin.on('end', stop);",
-    "process.stdin.on('close', stop);",
+    // Only the Windows launcher keeps stdin open. The supervisor gives a direct child no stdin,
+    // so on other platforms its end would stop the server at once.
+    "if (process.platform === 'win32') {",
+    "  process.stdin.on('error', stop);",
+    "  process.stdin.resume();",
+    "  process.stdin.on('end', stop);",
+    "  process.stdin.on('close', stop);",
+    "}",
   ].join("\n");
 
   if (process.platform !== "win32") {
