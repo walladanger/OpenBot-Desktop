@@ -32,7 +32,6 @@ const agent: AgentSummary = {
 
 function instructions(provider: "claude" | "codex"): string {
   return developerInstructions({ ...agent, provider }, "/shared", [], "/automation", DEFAULT_AGENT_DEFAULTS, {
-    computerUseInOwnChat: false,
     agentCursorDrawn: true,
     sideThread: false,
     passwordVault: false,
@@ -44,15 +43,17 @@ function instructions(provider: "claude" | "codex"): string {
   });
 }
 
-describe("fast chat defaults on 0.81.2", () => {
+describe("fast chat defaults", () => {
   it("keeps an empty standing prompt inside the 8192-token llama window", () => {
     const codex = Buffer.byteLength(instructions("codex"));
     const claude = Buffer.byteLength(instructions("claude"));
     const tools = Buffer.byteLength(JSON.stringify(visibleDynamicTools("pi")));
-    expect(codex).toBeLessThan(14_000);
-    expect(claude).toBeLessThan(14_000);
+    // 0.95.0 carries rules that 0.81.2 did not have, so the limits are 1,000 bytes higher than there.
+    // About 22,500 bytes is roughly 5,600 tokens, which leaves room for a short chat in 8,192.
+    expect(codex).toBeLessThan(15_000);
+    expect(claude).toBeLessThan(15_000);
     expect(tools).toBeLessThan(8_000);
-    expect(codex + tools).toBeLessThan(22_000);
+    expect(codex + tools).toBeLessThan(22_500);
   });
 
   it("uses the concise style by default and keeps the natural status line opt-in", () => {
