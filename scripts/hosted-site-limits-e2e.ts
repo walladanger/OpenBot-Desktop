@@ -1,20 +1,26 @@
-import { spawnSync } from "node:child_process";
+import { ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { createInterface } from "node:readline";
+import { PassThrough } from "node:stream";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { SHARED_GAME_DESCRIPTION } from "@openbot/contracts/artifact-links";
 import { siteLimitForPlan } from "@openbot/contracts/billing";
 import {
   HOSTED_SITE_HOST_ID_HEADER,
   HOSTED_SITE_HOST_TOKEN_HEADER,
+  HOSTED_SITE_OPEN_END_HEADER,
   HOSTED_SITE_RELEASE_ON_FAILURE_HEADER,
   HOSTED_SITE_SHARED_FREE_LIMIT,
   HOSTED_SITE_UNLINKED_LIMIT,
 } from "@openbot/contracts/hosted-sites";
 import { TRANSLATED_LOCALES } from "@openbot/i18n/locale";
-import { sourceText, sourceTranslateFor } from "@openbot/i18n/source";
+import { sourceText } from "@openbot/i18n/source";
+import { sourceTranslateFor } from "@openbot/i18n/source-languages";
 import { userErrorMessage } from "@openbot/user-errors";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -30,8 +36,12 @@ import { ProviderClientOperationError } from "../src/backend/provider-client-eff
 import { CentralAuthOperationError } from "../src/main/central-auth-effects";
 import { AuthApiError } from "../src/main/central-auth-manager";
 import { type HostedSiteAuthClient, HostedSiteDesktopService } from "../src/main/hosted-site-service";
+import { formatLocalServerReady, LocalServerMarketplace } from "../src/main/local-server-child";
+import { LocalServers } from "../src/main/local-servers/local-servers";
+import { toRemoteWorkflowError } from "../src/main/remote-service-effects";
 import { readAppsD1Truth, requireAppsD1TruthOnMain } from "./apps-d1-truth";
 import { developmentChildEnvironment } from "./development-environment";
+import { d1 } from "./local-auth-d1";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT = join(ROOT, ".openbot-build", "hosted-site-limits-e2e.json");
@@ -46,18 +56,21 @@ const SCENARIOS = [
   "custom-limit",
   "race",
   "account-cap",
+  "shared-app-lifetime",
   "replace-retry",
   "idle-new-upload",
   "failed-new-upload",
   "leaked-claim",
   "desktop-recovery",
   "own-site-recovery",
+  "extra-server",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 
-const d1ResultSchema = z.array(z.object({ results: z.array(z.unknown()) }));
 const listSchema = z.object({
-  sites: z.array(z.object({ id: z.string(), status: z.string(), serverId: z.string().nullable() })),
+  sites: z.array(
+    z.object({ id: z.string(), status: z.string(), serverId: z.string().nullable(), expiresAt: z.string().nullable() }),
+  ),
   limit: z.number(),
   used: z.number(),
   limitReason: z.enum(["shared", "account"]).optional(),
@@ -65,22 +78,6 @@ const listSchema = z.object({
 const uploadSchema = z.object({ uploadId: z.string(), site: z.object({ id: z.string() }) });
 const registrationSchema = z.object({ machineToken: z.string() });
 const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
-
-function d1<T>(sql: string, schema: z.ZodType<T>): T[] {
-  const result = spawnSync(
-    join(ROOT, "node_modules/.bin/wrangler"),
-    ["d1", "execute", "openbot-auth", "--local", "--json", "--command", sql],
-    { cwd: join(ROOT, "apps/auth-api"), encoding: "utf8", env: developmentChildEnvironment(process.env, "app") },
-  );
-  if (result.status !== 0) {
-    const detail = result.stderr?.slice(0, 400) || result.error?.message || `exit ${String(result.status)}`;
-    throw new Error(`D1 failed: ${detail}`);
-  }
-  return d1ResultSchema
-    .parse(JSON.parse(result.stdout))
-    .flatMap((entry) => entry.results)
-    .map((row) => schema.parse(row));
-}
 
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 const hash = (value: string) => createHash("sha256").update(value).digest("base64url");
@@ -147,6 +144,7 @@ class Account {
         `DELETE FROM server_site_limits WHERE owner_user_id = ${id}`,
         `DELETE FROM billing_subscriptions WHERE user_id = ${id}`,
         `DELETE FROM licenses WHERE user_id = ${id}`,
+        `DELETE FROM license_seats WHERE owner_user_id = ${id}`,
         `DELETE FROM remote_memberships WHERE user_id = ${id}`,
         `DELETE FROM remote_hosts WHERE owner_user_id = ${id}`,
         `DELETE FROM auth_sessions WHERE user_id = ${id}`,
@@ -167,14 +165,28 @@ class Account {
     return server;
   }
 
-  setLicense(users: number, status: "active" | "past_due" | "canceled", periodEnd: number) {
+  setLicense(
+    users: number,
+    status: "active" | "past_due" | "canceled",
+    periodEnd: number,
+    benefits: "per seat" | "old" = "per seat",
+  ) {
     const now = Date.now();
+    this.assignSeat(`${this.id}@example.com`);
     d1(
       `DELETE FROM licenses WHERE user_id = ${quote(this.id)};
        INSERT INTO licenses(stripe_subscription_id, user_id, stripe_customer_id, users, currency, status,
-         current_period_end, updated_at, tier, billing_interval)
+         current_period_end, updated_at, tier, billing_interval, seats_assigned_at, legacy_benefits_until)
        VALUES (${quote(`sub_${this.id}`)}, ${quote(this.id)}, ${quote(`cus_${this.id}`)}, ${users}, 'eur',
-         ${quote(status)}, ${periodEnd}, ${now}, 'team', 'month')`,
+         ${quote(status)}, ${periodEnd}, ${now}, 'team', 'month', ${now}, ${benefits === "old" ? periodEnd : "NULL"})`,
+      z.unknown(),
+    );
+  }
+
+  assignSeat(email: string) {
+    d1(
+      `INSERT OR REPLACE INTO license_seats(owner_user_id, seat, email, created_at)
+       VALUES (${quote(this.id)}, 1, ${quote(email)}, ${Date.now()})`,
       z.unknown(),
     );
   }
@@ -306,6 +318,10 @@ class Account {
     d1(`UPDATE hosted_sites SET server_id = ${quote(hostId)} WHERE id = ${quote(siteId)}`, z.unknown());
   }
 
+  deleteSite(siteId: string) {
+    d1(`UPDATE hosted_sites SET status = 'deleted' WHERE id = ${quote(siteId)}`, z.unknown());
+  }
+
   expireSite(siteId: string) {
     d1(`UPDATE hosted_sites SET expires_at = ${Date.now() - DAY} WHERE id = ${quote(siteId)}`, z.unknown());
   }
@@ -335,7 +351,7 @@ class Account {
     return listSchema.parse(await response.json());
   }
 
-  async start(server: Server | null, siteId: string | null = null) {
+  async start(server: Server | null, siteId: string | null = null, description = "A site that checks the limits") {
     const body = "<!doctype html><title>e2e</title>";
     const uploadKey = `e2e-${crypto.randomUUID()}`;
     const response = await fetch(`${this.api}/v1/sites/`, {
@@ -346,7 +362,7 @@ class Account {
       }),
       body: JSON.stringify({
         title: "Site limits e2e",
-        description: "A site that checks the limits",
+        description,
         framework: "vanilla",
         spaFallback: false,
         siteId,
@@ -373,6 +389,21 @@ class Account {
     return this.activate(upload);
   }
 
+  async activatedExpiry(upload: z.infer<typeof uploadSchema>, body: string, openEnd: boolean) {
+    const put = await this.put(upload, body);
+    if (!put.ok) throw new Error(`The file upload failed: ${put.status} ${await put.text()}`);
+    const response = await fetch(`${this.api}/v1/sites/uploads/${upload.uploadId}/activate`, {
+      method: "POST",
+      headers: this.headers(null, {
+        "Idempotency-Key": `e2e-${crypto.randomUUID()}`,
+        ...(openEnd ? { [HOSTED_SITE_OPEN_END_HEADER]: "1" } : {}),
+      }),
+    });
+    if (!response.ok) throw new Error(`The activation failed: ${response.status} ${await response.text()}`);
+    const { expiresAt } = z.object({ expiresAt: z.string().nullable() }).parse(await response.json());
+    return expiresAt === null ? null : Date.parse(expiresAt);
+  }
+
   async activate(upload: z.infer<typeof uploadSchema>, releaseKey?: string): Promise<Publish> {
     const activate = await fetch(`${this.api}/v1/sites/uploads/${upload.uploadId}/activate`, {
       method: "POST",
@@ -386,8 +417,8 @@ class Account {
     return { ok: false, status: activate.status, code: error.code, message: error.message };
   }
 
-  async publish(server: Server | null): Promise<Publish> {
-    const started = await this.start(server);
+  async publish(server: Server | null, description?: string): Promise<Publish> {
+    const started = await this.start(server, null, description);
     if (!started.ok) return started;
     return this.finish(started.upload, started.body);
   }
@@ -462,6 +493,7 @@ async function expectList(
 
 const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
   "own-site-recovery": recoverOwnSite,
+  "extra-server": publishFromExtraServer,
   async "free-pool"(account) {
     const first = account.addServer("first");
     const second = account.addServer("second");
@@ -493,10 +525,10 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
   async "license-pool"(account) {
     const first = account.addServer("first");
     const second = account.addServer("second");
-    account.setLicense(2, "active", Date.now() + 30 * DAY);
+    account.setLicense(2, "active", Date.now() + 30 * DAY, "old");
     await account.publishMany(first, 4);
     await account.publishMany(second, 2);
-    record("license-pool", "2 users give 6 sites on two servers", true, "4 + 2 published");
+    record("license-pool", "a license from before the seat change keeps 6 sites for 2 users", true, "4 + 2 published");
     expectRefused("license-pool", "the 7th site is refused", await account.publish(first), "share 6 active sites");
     await expectList("license-pool", "the list shows the effective limit", account, first, {
       limit: 4,
@@ -504,7 +536,7 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
       reason: "shared",
       sites: 4,
     });
-    account.setLicense(3, "active", Date.now() + 30 * DAY);
+    account.setLicense(3, "active", Date.now() + 30 * DAY, "old");
     expectPublished("license-pool", "a third user gives a 7th site", await account.publish(second));
     await expectList("license-pool", "the second server gets the free slots", account, second, {
       limit: 5,
@@ -512,6 +544,13 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
       reason: "shared",
       sites: 3,
     });
+    account.setLicense(3, "active", Date.now() + 30 * DAY);
+    expectRefused(
+      "license-pool",
+      "after that period a licensed account has 3 sites, not 3 for each seat",
+      await account.publish(second),
+      "share 3 active sites",
+    );
     account.setLicense(3, "past_due", Date.now() - DAY);
     expectRefused("license-pool", "a lapsed license gives the free pool", await account.publish(first), FREE_POOL_FULL);
     await expectList("license-pool", "a lapsed license deletes no site", account, first, {
@@ -535,7 +574,12 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
     account.setLicense(1, "active", Date.now() + 30 * DAY);
     account.setPlan(paid, "starter");
     await account.publishMany(pool, 3);
-    expectRefused("server-plan", "the pool of 1 user holds 3 sites", await account.publish(pool), "share 3");
+    expectRefused(
+      "server-plan",
+      "the pool of a licensed account holds 3 sites",
+      await account.publish(pool),
+      "share 3",
+    );
     await account.publishMany(paid, STARTER);
     record("server-plan", "the Starter server has its own sites", true, `${STARTER} published with a full pool`);
     expectRefused(
@@ -587,9 +631,10 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
   async "account-cap"(account) {
     const pool = account.addServer("pool");
     const custom = account.addServer("custom");
-    account.setLicense(200, "active", Date.now() + 30 * DAY);
+    account.setLicense(200, "active", Date.now() + 30 * DAY, "old");
     account.setCustomLimit(custom, 1);
     account.insertActiveSites(pool, 300);
+    await nextTurn();
     expectRefused("account-cap", "the 301st site is refused", await account.publish(pool), "limit of 300");
     await expectList("account-cap", "the list stops at the cap", account, pool, {
       limit: 300,
@@ -602,6 +647,37 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
       reason: "account",
     });
     expectPublished("account-cap", "a custom server is outside the cap", await account.publish(custom));
+  },
+
+  async "shared-app-lifetime"(account) {
+    const free = account.addServer("free");
+    const paid = account.addServer("paid");
+    account.setPlan(paid, "starter");
+    const expectNoEnd = async (step: string, server: Server | null, description: string | undefined) => {
+      const published = await account.publish(server, description);
+      if (!published.ok) throw new Error(`${step}: ${published.code} ${published.message}`);
+      const { sites } = await account.list(server);
+      const site = sites.find(({ id }) => id === published.siteId);
+      record("shared-app-lifetime", step, site?.expiresAt === null, String(site?.expiresAt));
+    };
+    await expectNoEnd("a free app link has no end date", null, SHARED_GAME_DESCRIPTION);
+    await expectNoEnd("an app link of a free server has no end date", free, SHARED_GAME_DESCRIPTION);
+    await expectNoEnd("an app link of a paid server has no end date", paid, SHARED_GAME_DESCRIPTION);
+    await expectNoEnd("another site has no end date", paid, undefined);
+    const expiryFor = async (openEnd: boolean) => {
+      const started = await account.start(paid);
+      if (!started.ok) throw new Error(`The site was refused: ${started.code} ${started.message}`);
+      return account.activatedExpiry(started.upload, started.body, openEnd);
+    };
+    const current = await expiryFor(true);
+    record("shared-app-lifetime", "a current app gets no end date", current === null, String(current));
+    const earlier = await expiryFor(false);
+    record(
+      "shared-app-lifetime",
+      "an earlier app version gets a far end date",
+      earlier !== null && earlier > Date.now() + 300 * DAY,
+      String(earlier),
+    );
   },
 
   async "replace-retry"(account) {
@@ -649,6 +725,21 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
       "a replace keeps the uploads of new sites",
       !refused.ok && refused.code === "upload_session_limit",
       refused.ok ? "a slot was freed" : refused.code,
+    );
+    account.deleteSite(published.siteId);
+    const deleted = await account.start(null, published.siteId);
+    record(
+      "replace-retry",
+      "a replace of a deleted site says that the site was deleted",
+      !deleted.ok && deleted.code === "site_deleted",
+      deleted.ok ? "a session started" : deleted.code,
+    );
+    const missing = await account.start(null, "site-without-a-row");
+    record(
+      "replace-retry",
+      "a replace of a site with no row says that the site was deleted",
+      !missing.ok && missing.code === "site_deleted",
+      missing.ok ? "a session started" : missing.code,
     );
   },
 
@@ -770,7 +861,7 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
     writeFileSync(join(sourcePath, "index.html"), "<!doctype html><title>e2e</title>");
     let fault: Fault | null = null;
     const desktop = account.desktop(server, () => fault);
-    const limitText = sourceText("error.site.sharedLimit");
+    const limitText = sourceText("error.site.sharedLimitLicensed");
     async function publish(title: string, next: Fault | null = null) {
       fault = next;
       const input = { sourcePath, title, description: "A site that checks the recovery" };
@@ -1070,6 +1161,184 @@ async function recoverOwnSite(account: Account) {
     const shown = userErrorMessage(new Error(sourceText("error.site.notListedHere")), HIDDEN_FALLBACK, locale);
     const own = sourceTranslateFor(locale)("error.site.notListedHere");
     check(`the app shows the refusal (${locale})`, shown === own && own.length <= 300, `${own.length} characters`);
+  }
+}
+
+class PipeChild extends ChildProcess {
+  readonly input = new PassThrough();
+  readonly output = new PassThrough();
+  override stdin: ChildProcess["stdin"] = this.input;
+  override stdout: ChildProcess["stdout"] = this.output;
+  override stderr: ChildProcess["stderr"] = null;
+  override readonly stdio: ChildProcess["stdio"] = [this.input, this.output, null, undefined, undefined];
+
+  constructor(ready: string) {
+    super();
+    setImmediate(() => this.output.write(ready));
+  }
+
+  override kill(signal?: NodeJS.Signals | number): boolean {
+    setImmediate(() => this.emit("exit", null, typeof signal === "string" ? signal : null));
+    return true;
+  }
+}
+
+async function publishFromExtraServer(account: Account) {
+  const root = mkdtempSync(join(tmpdir(), "openbot-extra-server-"));
+  const server = account.addServer("extra");
+  const other = account.addServer("other");
+  const check = (step: string, passed: boolean, detail: string) => record("extra-server", step, passed, detail);
+  let fault: Fault | null = null;
+  let published = true;
+  const client = account.client(() => fault);
+  const child = new PipeChild(
+    formatLocalServerReady({
+      serverId: server.id,
+      serverName: "Extra server",
+      apiUrl: "http://127.0.0.1:45123",
+      fingerprint: "fingerprint",
+      publicKey: "public-key",
+      ownerMemberId: "owner",
+    }),
+  );
+  const desktop = new LocalServers({
+    registryPath: join(root, "servers.json"),
+    userDataRoot: join(root, "local-servers"),
+    agentRoot: join(root, "agents"),
+    runtimeRoot: join(root, "runtimes"),
+    cipher: { encrypt: (value) => Buffer.from(value), decrypt: (value) => Buffer.from(value).toString() },
+    remoteServers: {
+      setThisComputerServers: () => undefined,
+      setRegisteredThisComputerServers: () => undefined,
+      attachLocalServer: (input) =>
+        Effect.succeed({
+          notificationsMuted: false,
+          notificationsMutedUntil: null,
+          notificationLevel: "all",
+          id: input.serverId,
+          kind: "remote",
+          apiUrl: input.apiUrl,
+          remoteDesktopAvailable: false,
+          logoUrl: null,
+          name: "Extra",
+          role: "owner",
+          state: "online",
+          active: false,
+          thisComputer: true,
+        }),
+      detachLocalServer: () => Effect.void,
+    },
+    account: {
+      accountId: () => account.id,
+      accountPending: () => false,
+      register: () => Effect.void,
+      registerRetryAfterMs: () => null,
+      credential: () => server.token,
+      listMembers: () => Effect.succeed([]),
+      remove: () => Effect.void,
+      apiOrigin: new URL(account.api).origin,
+      requestAuthorized: (path, init, timeoutMs) =>
+        client.requestAuthorized(path, init, (value) => value, timeoutMs).pipe(toRemoteWorkflowError),
+      downloadAuthorized: () => Effect.succeed(new Uint8Array()),
+      createServerClaim: () => Effect.die("Unexpected server claim"),
+    },
+    command: { executable: "openbot", args: [] },
+    trash: () => Promise.resolve(),
+    log: { info: () => undefined, warn: () => undefined },
+    platform: "linux",
+    telemetryOff: () => false,
+    spawn: () => child,
+  });
+  const bridge = new LocalServerMarketplace(
+    (line) => child.output.write(line),
+    (path) => path,
+  );
+  let signIns = 0;
+  bridge.onSignedIn(() => {
+    signIns += 1;
+  });
+  bridge.setSignedIn(true);
+  createInterface({ input: child.input }).on("line", (line) => {
+    const command = JSON.parse(line);
+    if (command.type === "marketplace") bridge.answer(command);
+  });
+  const service = new HostedSiteDesktopService(
+    bridge,
+    () => (published ? { hostId: server.id, machineToken: "a token that the desktop app must replace" } : null),
+    undefined,
+    null,
+    bridge,
+  );
+  const failure = (operation: ReturnType<typeof service.publish> | ReturnType<typeof service.delete>) =>
+    runCauseEffect(operation).then(
+      () => "accepted",
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    );
+  try {
+    await Effect.runPromise(desktop.load());
+    await Effect.runPromise(desktop.initialize());
+    await runCauseEffect(desktop.create("Extra server", "device"));
+    const sourcePath = join(root, "site");
+    mkdirSync(sourcePath);
+    writeFileSync(join(sourcePath, "index.html"), "<!doctype html><title>Extra</title>");
+    writeFileSync(join(sourcePath, "picture.png"), randomBytes(10 * 1024 * 1024 - 1024));
+    const input = { sourcePath, title: "Extra", description: "A site of an extra server" };
+
+    const site = await runCauseEffect(service.publish(input));
+    check("a site of almost 10 MB is published", site.serverId === server.id, `${site.size} bytes`);
+    const title = "Second\u2028line\u2029end";
+    const replaced = await runCauseEffect(service.replace({ ...input, title, siteId: site.id }));
+    check("a replacement keeps the address", replaced.url === site.url, replaced.url);
+    check("a title with line separators arrives complete", replaced.title === title, JSON.stringify(replaced.title));
+
+    await account.publishMany(null, 1);
+    const listed = await runCauseEffect(service.list());
+    check(
+      "the list holds only the sites of this server",
+      listed.sites.length === 1 && listed.sites[0]?.id === site.id && listed.used === 1,
+      `${listed.sites.length} listed, used ${listed.used}`,
+    );
+
+    account.moveSite(site.id, other.id);
+    const foreignReplace = await failure(service.replace({ ...input, siteId: site.id }));
+    const foreignDelete = await failure(service.delete(site.id));
+    check(
+      "a site of another server is refused",
+      foreignReplace !== "accepted" && foreignDelete !== "accepted",
+      `${foreignReplace} / ${foreignDelete}`,
+    );
+    account.moveSite(site.id, server.id);
+
+    rmSync(join(sourcePath, "picture.png"));
+    fault = { step: "activate", kind: "connection-lost" };
+    const lost = await failure(service.publish({ ...input, title: "Lost" }));
+    fault = null;
+    const [unconfirmed = ""] = sourceText("error.site.uploadUnconfirmed", { minutes: 15, reason: "" }).split("15");
+    check("a lost connection keeps its explanation", lost.startsWith(unconfirmed), lost);
+
+    bridge.setSignedIn(false);
+    fault = { step: "all", kind: "offline" };
+    const offline = await failure(service.delete(site.id));
+    fault = null;
+    check("an account service outage does not ask for a sign-in", offline === "fetch failed", offline);
+    published = false;
+    const signedOut = await failure(service.publish(input));
+    check("a signed-out desktop app asks for a sign-in", signedOut === sourceText("error.auth.signInFirst"), signedOut);
+    const signInsBefore = signIns;
+    bridge.setSignedIn(true);
+    check(
+      "a sign-in starts the site work that waited for it, and a sign-out does not",
+      signInsBefore === 1 && signIns === 2,
+      `${signIns} sign-ins`,
+    );
+    published = true;
+
+    await runCauseEffect(service.delete(site.id));
+    const left = await runCauseEffect(service.list());
+    check("a deleted site leaves the list", !left.sites.some((entry) => entry.id === site.id), `used ${left.used}`);
+  } finally {
+    await Effect.runPromise(desktop.stop());
+    rmSync(root, { recursive: true, force: true });
   }
 }
 

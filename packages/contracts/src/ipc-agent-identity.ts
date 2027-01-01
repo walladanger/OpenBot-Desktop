@@ -9,6 +9,7 @@ import {
 import type { AvatarColor } from "./avatar-color";
 import { INPUT_LIMITS } from "./input-limits";
 import { isBoundedString } from "./ipc-bounded-values";
+import { decodedModelId } from "./model-id-encoding";
 import { type DynamicRecord, isBoolean, isDynamicRecord, isOneOf, isString } from "./runtime-values";
 
 export type AgentModelId = string;
@@ -85,6 +86,39 @@ export function isAgentModel(value: unknown): value is AgentModelId {
   );
 }
 
+const NON_CHAT_MODEL_WORDS: ReadonlySet<string> = new Set([
+  "asr",
+  "stt",
+  "tts",
+  "whisper",
+  "speech",
+  "transcribe",
+  "transcription",
+  "embed",
+  "embedding",
+  "embeddings",
+  "rerank",
+  "reranker",
+  "image",
+  "video",
+]);
+
+function lastPathPart(value: string): string {
+  return value.slice(value.lastIndexOf("/") + 1);
+}
+
+export function isKnownNonChatModel(modelId: string): boolean {
+  const name = lastPathPart(decodedModelId(lastPathPart(modelId)));
+  return name
+    .toLowerCase()
+    .split(/=[0-9a-f]{2}|[^a-z0-9]+/u)
+    .some((word) => NON_CHAT_MODEL_WORDS.has(word));
+}
+
+export function firstChatModel<Model extends { readonly id: string }>(models: readonly Model[]): Model | undefined {
+  return models.find((model) => !isKnownNonChatModel(model.id)) ?? models[0];
+}
+
 export function defaultProviderModel(provider: AgentProviderId): AgentModelId {
   return agentProviderDescriptor(provider).defaultModel;
 }
@@ -120,6 +154,26 @@ export type AgentModelListing = (typeof AGENT_MODEL_LISTINGS)[number];
 export const AGENT_MODEL_INPUTS = ["image", "pdf"] as const;
 export type AgentModelInput = (typeof AGENT_MODEL_INPUTS)[number];
 
+export const CYBER_ACCESS_PROGRAMS = ["standard", "daybreakBlue", "daybreakRed"] as const;
+export type CyberAccessProgram = (typeof CYBER_ACCESS_PROGRAMS)[number];
+
+export function isCyberAccessProgram(value: unknown): value is CyberAccessProgram {
+  return isOneOf(CYBER_ACCESS_PROGRAMS, value);
+}
+
+export function isCyberAccessProgramList(value: unknown): value is CyberAccessProgram[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= CYBER_ACCESS_PROGRAMS.length &&
+    value.every(isCyberAccessProgram) &&
+    new Set(value).size === value.length
+  );
+}
+
+export function hasDaybreakAccessProgram(programs: readonly CyberAccessProgram[] | undefined): boolean {
+  return Boolean(programs?.some((program) => program === "daybreakBlue" || program === "daybreakRed"));
+}
+
 export interface AgentModelOption {
   provider: AgentProviderId;
   id: AgentModelId;
@@ -128,8 +182,10 @@ export interface AgentModelOption {
   defaultReasoningEffort: AgentReasoningEffort;
   supportedReasoningEfforts: AgentReasoningEffort[];
   reasoningEffortConfigurable?: boolean;
+  reasoningEffortsPending?: boolean;
   fastServiceTier?: string;
   ultrafastServiceTier?: string;
+  cyberAccessPrograms?: CyberAccessProgram[];
   listing?: AgentModelListing;
   steersTurns?: boolean;
   hearsAudio?: boolean;
@@ -147,6 +203,29 @@ export function isClientAgentModelOption(value: unknown): value is ClientAgentMo
   return isDynamicRecord(value) && isAgentProviderRef(value.provider) && hasAgentModelOptionFields(value);
 }
 
+export interface FixedModelSettings {
+  context: string | null;
+  effort: AgentReasoningEffort | null;
+  fast: boolean;
+}
+
+export function fixedModelSettings(
+  model: Pick<ClientAgentModelOption, "provider" | "id"> | undefined,
+): FixedModelSettings | null {
+  if (model?.provider !== "cursor") return null;
+  const params = /\[([^\]]*)\]$/u.exec(model.id)?.[1];
+  if (!params) return null;
+  const settings: FixedModelSettings = { context: null, effort: null, fast: false };
+  for (const pair of params.split(",")) {
+    const [key, value = ""] = pair.split("=");
+    if (key === "context" && /^\d+(?:\.\d+)?[km]$/iu.test(value)) settings.context = value;
+    else if ((key === "reasoning" || key === "effort" || key === "reasoning_effort") && isReasoningEffort(value))
+      settings.effort = value;
+    else if (key === "fast") settings.fast = value === "true";
+  }
+  return settings;
+}
+
 function hasAgentModelOptionFields(value: DynamicRecord): boolean {
   return (
     isAgentModel(value.id) &&
@@ -159,6 +238,7 @@ function hasAgentModelOptionFields(value: DynamicRecord): boolean {
     (value.fastServiceTier === undefined || isBoundedString(value.fastServiceTier, INPUT_LIMITS.serviceTier)) &&
     (value.ultrafastServiceTier === undefined ||
       isBoundedString(value.ultrafastServiceTier, INPUT_LIMITS.serviceTier)) &&
+    (value.cyberAccessPrograms === undefined || isCyberAccessProgramList(value.cyberAccessPrograms)) &&
     (value.listing === undefined || isOneOf(AGENT_MODEL_LISTINGS, value.listing)) &&
     (value.steersTurns === undefined || isBoolean(value.steersTurns)) &&
     (value.hearsAudio === undefined || isBoolean(value.hearsAudio)) &&

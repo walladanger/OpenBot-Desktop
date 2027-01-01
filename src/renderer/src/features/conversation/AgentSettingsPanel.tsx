@@ -7,6 +7,7 @@ import {
   type BrowserProxySummary,
   DEFAULT_AGENT_DEFAULTS,
   type FilePreview,
+  type RoutineRunFields,
   type ServerNotificationLevel,
   type TestRoutineInput,
   userAssignedSkills,
@@ -25,9 +26,9 @@ import {
   Upload,
 } from "@openbot/ui";
 import { SettingsLinkGroup, SettingsLinkRow } from "@openbot/ui/components/SettingsPanel";
-import type { AgentProfile } from "@openbot/ui/data";
 import type { BrowserProfileSelectProfile } from "@openbot/ui/features/browser/BrowserProfileSelect";
 import { browserProfileProxyNames } from "@openbot/ui/features/browser/BrowserProxies";
+import type { BrowserServerComputerOptions } from "@openbot/ui/features/browser/BrowserServerComputer";
 import {
   type AgentInstructionsCalls,
   AgentInstructionsView,
@@ -44,6 +45,7 @@ import SharedAgentSettingsPanel, {
   type AgentSettingsPanelProps as SharedAgentSettingsPanelProps,
 } from "@openbot/ui/features/conversation/AgentSettingsPanel";
 import type { AgentSettingLinkId, AgentSettingReveal } from "@openbot/ui/features/conversation/agent-setting-links";
+import type { RoutineModelPicker } from "@openbot/ui/features/conversation/RoutineModelField";
 import { agentFilesLinkValue } from "@openbot/ui/features/files/AgentFilesView";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createMemo, createSignal, createStore, Show, untrack } from "solid-js";
@@ -52,6 +54,7 @@ import { createSidePanelWidth, readSidePanelWidth, saveSidePanelWidth } from "..
 import type { SkillCatalogCalls } from "../../skills-port";
 import { agentSkillCalls, skillsPort } from "../../skills-port";
 import type { BrowserProfileCalls } from "../browser/browser-profiles-port";
+import { serverComputerOptions } from "../browser/server-computer-options";
 import { createBrowserProfilesStore } from "../browser/stores/browser-profiles-store";
 import { type AgentFilesOptions, AgentFilesSettings } from "../files/AgentFilesSettings";
 import { filesPort } from "../files/files-port";
@@ -71,6 +74,7 @@ import {
   type AgentRoutinesApi,
   agentRoutinesPort,
   eventRoutinesPort,
+  type RoutineModelsCalls,
   type RoutineResultsCalls,
   type RoutinesPort,
 } from "./routines-port";
@@ -93,6 +97,7 @@ interface AgentSettingsPanelProps
   remoteClient?: boolean;
   skillCatalog?: SkillCatalogCalls | undefined;
   localHost?: boolean;
+  ownDesktop?: boolean;
   sessionSettingsEditable?: boolean;
   emailSendEditable?: boolean;
   memorySourceEditable?: boolean;
@@ -103,6 +108,7 @@ interface AgentSettingsPanelProps
   onPublish?: (() => void) | undefined;
   onOpenUsage?: ((trigger: HTMLButtonElement) => void) | undefined;
   onOpenApps?: (() => void) | undefined;
+  appsValue?: string | undefined;
   onWidthChange: (width: number) => void;
   skillSelectionRequest?: { skillId: string } | null | undefined;
   onSkillsClosed?: (() => void) | undefined;
@@ -114,21 +120,24 @@ interface AgentSettingsPanelProps
   onRoutineSelectionRequestHandled?: ((nonce: number) => void) | undefined;
   onOpenRoutineRun?: ((messageId: string, routineId?: string) => void) | undefined;
   onOpenRoutineThread?: ((routineId: string) => Promise<boolean>) | undefined;
+  queuedRoutineRunNote?: ((run: RoutineRunFields) => string | null) | undefined;
   skillsMode?: AgentSkillsMode | undefined;
   skillsServerId?: string | undefined;
   skillsMarketplaceOpen?: boolean | undefined;
   workspaceCovered?: boolean | undefined;
   tablesVisible?: boolean | undefined;
-  agents?: readonly AgentProfile[] | undefined;
+  onOpenTable?: ((name: string) => void) | undefined;
   eventRoutines?: EventRoutinesApi | undefined;
   routines?: AgentRoutinesApi | undefined;
   routineRunPlace?: boolean | undefined;
   routineCards?: boolean | undefined;
+  webhookRoutinesHidden?: boolean | undefined;
   routinesOnce?: boolean | undefined;
   routineCheckScripts?: boolean | undefined;
   routineEndTimes?: boolean | undefined;
   routineRunCommand?: ((input: TestRoutineInput) => Promise<string>) | undefined;
   routineResultsServerId?: string | RoutineResultsCalls | undefined;
+  routineModelsServer?: { id: string; calls?: RoutineModelsCalls | undefined } | undefined;
   memoriesApi?: AgentMemoriesApi | undefined;
   memoryArchive?: boolean | undefined;
   onCreateSkill?: (() => void) | undefined;
@@ -142,8 +151,6 @@ interface AgentSettingsPanelProps
   serverNotificationLevel?: ServerNotificationLevel | undefined;
   onOpenNotificationSettings?: ((trigger: HTMLElement) => void) | undefined;
 }
-
-export type { AgentSkillsMode };
 
 function profilesWithProxies(
   state: {
@@ -264,6 +271,13 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
       onManage: manage,
     };
   };
+  const browserComputerOptions = (): BrowserServerComputerOptions | undefined => {
+    const store = browserProfiles();
+    if (!store) return undefined;
+    return serverComputerOptions(store, props.ownDesktop === true, (error) =>
+      actionToast.error(errorMessage(error, t("agentSettings.browserComputer.failed"))),
+    );
+  };
   const memoriesPort = createMemo(() =>
     agentMemoriesPort(
       props.agent.id,
@@ -288,6 +302,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
       api: props.routines,
       runPlace: props.routineRunPlace,
       resultsServerId: props.routineResultsServerId,
+      modelsServer: props.routineModelsServer,
       onceSchedule: props.routinesOnce,
       checkScripts: props.routineCheckScripts,
       endTimes: props.routineEndTimes,
@@ -299,6 +314,15 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     return eventApi
       ? eventRoutinesPort({ kind: "agent", id: props.agent.id }, eventApi, legacyRoutinesPort())
       : legacyRoutinesPort();
+  });
+  const routineModelPicker = (): RoutineModelPicker => ({
+    agent: { ...props.runtimeSettings, providerAccountId: props.agent.providerAccountId },
+    agentStatus: props.agentStatus,
+    modelOptions: props.modelOptions,
+    runtimeStatuses: props.providerRuntimeStatuses,
+    customProviders: props.customProviders,
+    customAgents: props.customAgents,
+    workspaceOnly: props.agent.access === "workspace",
   });
   const skillsMode = () => props.skillsMode ?? "mutable";
   const skillCatalog = () => (props.remoteClient ? (props.skillCatalog ?? null) : undefined);
@@ -414,11 +438,20 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     },
   );
 
+  const listsWebhookRoutines = createMemo(() => routinesShown() && routinesPort().events !== undefined);
+  createEffect(listsWebhookRoutines, (lists, listed) => {
+    if (lists && listed === false) untrack(() => loadRoutinesCount(routinesPort()));
+  });
+
+  let memoriesLoad = 0;
   function loadMemoriesCount(port: MemoriesPort): void {
+    const load = ++memoriesLoad;
+    const agentId = currentAgentId();
     void port
       .list()
       .catch(() => [])
       .then((items) => {
+        if (load !== memoriesLoad || agentId !== currentAgentId()) return;
         setDraft((state) => {
           state.memories.count = items.length;
         });
@@ -471,7 +504,10 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     },
   );
 
+  let skillsLoad = 0;
   async function loadSkillsCount(agentId: string): Promise<void> {
+    const load = ++skillsLoad;
+    const outdated = () => load !== skillsLoad || agentId !== currentAgentId();
     if (skillsMode() === "hidden") {
       setDraft((state) => {
         state.skills.count = 0;
@@ -483,10 +519,12 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
         skillsMode() === "readonly"
           ? await skillsPort().agent.listInstalledSkills(agentId)
           : await skillCalls().listInstalled(agentId);
+      if (outdated()) return;
       setDraft((state) => {
         state.skills.count = userAssignedSkills(items).length;
       });
     } catch {
+      if (outdated()) return;
       setDraft((state) => {
         state.skills.count = 0;
       });
@@ -569,6 +607,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
       {...props}
       reveal={panelReveal()}
       browserProfiles={browserProfileOptions()}
+      browserComputer={browserComputerOptions()}
       notificationLevel={notificationLevelOptions()}
       emailSendWithoutAsking={emailSendSwitch()}
       width={panelWidth()}
@@ -715,7 +754,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                 <SettingsLinkRow
                   icon={<Blocks aria-hidden="true" />}
                   label={t("agentSettings.links.apps")}
-                  value={t("agentSettings.links.appsScope")}
+                  value={props.appsValue}
                   onClick={() => props.onOpenApps?.()}
                 />
               </Show>
@@ -766,6 +805,8 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
         <div class="agent-routines-overlay">
           <AgentRoutinesSettings
             port={routinesPort()}
+            webhooksHidden={props.webhookRoutinesHidden}
+            modelPicker={routineModelPicker()}
             onCountChange={(count) =>
               setDraft((state) => {
                 state.routines.count = count;
@@ -784,6 +825,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
             onSelectionRequestHandled={props.onRoutineSelectionRequestHandled}
             onOpenRun={props.onOpenRoutineRun}
             onOpenThread={props.onOpenRoutineThread}
+            queuedRunNote={props.queuedRoutineRunNote}
             agentName={props.agent.name}
           />
         </div>
@@ -792,6 +834,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
         <SharedTablesModal
           agents={props.agents ?? []}
           calls={props.adminCalls?.sharedTables}
+          onOpenTable={props.onOpenTable}
           open={draft.tables.open}
           onOpenChange={(open) =>
             setDraft((state) => {

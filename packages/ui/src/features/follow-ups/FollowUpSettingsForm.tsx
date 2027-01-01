@@ -1,3 +1,4 @@
+import type { FollowUpControls } from "@openbot/contracts/team-protocol/follow-up-controls-v1";
 import {
   FOLLOW_UP_LIMITS,
   type FollowUpChange,
@@ -5,10 +6,18 @@ import {
   type FollowUpSnapshot,
 } from "@openbot/contracts/team-protocol/follow-ups-v1";
 import {
+  channelsToSave,
+  type FollowUpChannelDraft,
+  type FollowUpSourceDraft,
+  followUpChannels,
   followUpMailAgent,
   followUpMailboxes,
   removesScope,
+  removesSources,
   removeUnusedSources,
+  settingsWithSources,
+  sourceDraftFor,
+  sourcesToSave,
   toggleChoice,
 } from "@openbot/team-client/follow-ups";
 import {
@@ -25,16 +34,26 @@ import {
   Textarea,
 } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
+import { useUnsavedEdits } from "@openbot/ui/unsaved-edits";
 import { createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
+import { FollowUpSourceRows } from "./FollowUpSourceRows";
 
 type FollowUpAgent = { id: string; name: string };
 
-export interface FollowUpControls {
+export interface FollowUpRowControls {
   snapshot: FollowUpSnapshot;
   agents: readonly FollowUpAgent[];
   pending: boolean;
   change: (command: FollowUpChange) => Promise<boolean>;
 }
+
+type FollowUpFormProps = Omit<FollowUpRowControls, "change"> & {
+  controls: FollowUpControls | null | undefined;
+  openApps: () => void;
+  change: (command: FollowUpChange, sources?: FollowUpSourceDraft) => Promise<boolean>;
+  onSaved: () => void;
+  selectMount: HTMLElement | undefined;
+};
 
 function MailPicker(props: {
   label: string;
@@ -79,22 +98,37 @@ export function SourceNotice() {
   );
 }
 
-export function FollowUpSettingsForm(
-  props: FollowUpControls & { onSaved: () => void; selectMount: HTMLElement | undefined },
-) {
+export function FollowUpSettingsForm(props: FollowUpFormProps) {
   const { t, format } = useText();
   const prefix = createUniqueId();
   const [base, setBase] = createSignal(untrack(() => props.snapshot.revision));
   const stale = () => props.snapshot.revision !== base();
   const initial = () => ({ ...props.snapshot.settings, enabled: props.snapshot.included });
-  const [current, setSettings] = createSignal<FollowUpSettings>(untrack(initial));
+  const [opened, setOpened] = createSignal<FollowUpSettings>(untrack(initial));
+  const [current, setSettings] = createSignal<FollowUpSettings>(untrack(opened));
+  const savedSources = (): FollowUpSourceDraft => ({
+    mailboxes: props.controls?.mailboxes ?? [],
+    calendars: props.controls?.calendars ?? [],
+  });
+  const [picked, setPicked] = createSignal<FollowUpSourceDraft | null>(null);
+  const sources = createMemo(() => sourceDraftFor(picked() ?? savedSources(), current()));
   const [recent, setRecent] = createSignal(false);
+  const [channelDraft, setChannelDraft] = createSignal<FollowUpChannelDraft>({});
+  const channelChange = () => channelsToSave(props.snapshot, channelDraft());
+  useUnsavedEdits(
+    () => recent() || picked() !== null || !!channelChange() || JSON.stringify(current()) !== JSON.stringify(opened()),
+  );
   const [search, setSearch] = createSignal("");
+  const [channelSearch, setChannelSearch] = createSignal("");
   const [confirm, setConfirm] = createSignal<"scope" | "forget" | null>(null);
   function reload() {
+    setOpened(initial());
     setSettings(initial());
+    setPicked(null);
+    setChannelDraft({});
     setRecent(false);
     setSearch("");
+    setChannelSearch("");
     setConfirm(null);
     setBase(props.snapshot.revision);
   }
@@ -102,12 +136,16 @@ export function FollowUpSettingsForm(
   const agents = createMemo(() =>
     props.agents.filter((agent) => agent.name.toLocaleLowerCase().includes(search().trim().toLocaleLowerCase())),
   );
+  const channels = createMemo(() => followUpChannels(props.snapshot, channelDraft()));
+  const shownChannels = createMemo(() =>
+    channels().filter((channel) =>
+      channel.name.toLocaleLowerCase().includes(channelSearch().trim().toLocaleLowerCase()),
+    ),
+  );
   const ids = () => current().agentIds ?? [];
   const selected = (id: string) => ids().includes(id);
-  const mailboxes = createMemo(() => [
-    { id: "", name: t("followUps.off") },
-    ...followUpMailboxes(props.snapshot, t, format),
-  ]);
+  const mailboxNames = createMemo(() => followUpMailboxes(props.snapshot, t, format));
+  const mailboxes = createMemo(() => [{ id: "", name: t("followUps.off") }, ...mailboxNames()]);
   const mailAgent = () => followUpMailAgent(current(), props.agents);
   const firstName = () => mailAgent()?.name;
   const mailDetail = () => {
@@ -122,20 +160,39 @@ export function FollowUpSettingsForm(
     current().topics.length > 0 &&
     current().startHour < current().endHour &&
     ids().every((id) => props.agents.some((agent) => agent.id === id));
-  const pendingSettings = () => removeUnusedSources(current(), props.agents);
+  const pendingSettings = () =>
+    props.controls ? settingsWithSources(current(), sources()) : removeUnusedSources(current(), props.agents);
   async function save() {
     if (props.pending || stale()) return;
     const command: FollowUpChange =
       confirm() === "forget"
         ? { kind: "forget", revision: base() }
-        : { kind: "settings", revision: base(), settings: pendingSettings(), recent: recent() };
-    const saved = await props.change(command);
+        : {
+            kind: "settings",
+            revision: base(),
+            settings: pendingSettings(),
+            recent: recent(),
+            channels: channelChange(),
+          };
+    const { controls } = props;
+    const saved = await props.change(
+      command,
+      command.kind === "settings" && controls
+        ? sourcesToSave(controls, sources(), props.snapshot.settings, command.settings)
+        : undefined,
+    );
     setConfirm(null);
     if (saved) props.onSaved();
   }
   function submit() {
     if (confirm() || !canSave()) return;
-    if (removesScope(props.snapshot.settings, pendingSettings())) setConfirm("scope");
+    const after = pendingSettings();
+    const { controls } = props;
+    const before = props.snapshot.settings;
+    const removed = controls
+      ? removesSources(controls, sources()) || removesScope({ ...before, mailboxId: null }, after)
+      : removesScope(before, after);
+    if (removed || channelChange()?.exclude.length) setConfirm("scope");
     else void save();
   }
   const confirmText = () => t(confirm() === "forget" ? "followUps.confirm" : "followUps.scope");
@@ -191,6 +248,38 @@ export function FollowUpSettingsForm(
             </div>
           </Show>
         </fieldset>
+        <Show when={channels().length > 0}>
+          <fieldset>
+            <legend>{t("followUps.channels")}</legend>
+            <p class="follow-up-note">{t("followUps.channelsDetail")}</p>
+            <Show when={channels().length > 6}>
+              <Input
+                type="search"
+                aria-label={t("common.search")}
+                placeholder={t("common.search")}
+                value={channelSearch()}
+                onInput={(event) => setChannelSearch(event.currentTarget.value)}
+              />
+            </Show>
+            <div class="follow-up-grid follow-up-agents">
+              <For each={shownChannels()} keyed={(channel) => channel.id} fallback={<p>{t("common.noMatches")}</p>}>
+                {(channel) => (
+                  <label class="follow-up-choice" for={`${prefix}channel-${channel().id}`}>
+                    <Checkbox
+                      id={`${prefix}channel-${channel().id}`}
+                      checked={channel().included}
+                      onChange={(event) => {
+                        const included = event.currentTarget.checked;
+                        setChannelDraft((draft) => ({ ...draft, [channel().id]: included }));
+                      }}
+                    />
+                    <span dir="auto">{channel().name}</span>
+                  </label>
+                )}
+              </For>
+            </div>
+          </fieldset>
+        </Show>
         <Show
           when={
             current().topics.includes("waiting") || props.snapshot.settings.mailboxId || props.snapshot.settings.github
@@ -201,6 +290,7 @@ export function FollowUpSettingsForm(
           </Show>
           <Show
             when={
+              !props.controls &&
               (current().topics.includes("waiting") || props.snapshot.settings.mailboxId) &&
               props.snapshot.mailboxes.length > 0 &&
               firstName()
@@ -242,6 +332,20 @@ export function FollowUpSettingsForm(
             </div>
           </Show>
         </Show>
+        <Show when={props.controls}>
+          {(controls) => (
+            <FollowUpSourceRows
+              controls={controls()}
+              openApps={props.openApps}
+              draft={sources()}
+              mailboxes={mailboxNames()}
+              agents={mailAgents()}
+              showMail={current().topics.includes("waiting") || controls().mailboxes.length > 0}
+              mount={props.selectMount}
+              onChange={setPicked}
+            />
+          )}
+        </Show>
         <label class="follow-up-field">
           <strong>{t("followUps.focus")}</strong>
           <Textarea
@@ -249,6 +353,7 @@ export function FollowUpSettingsForm(
             maxlength={FOLLOW_UP_LIMITS.focus}
             placeholder={t("followUps.example")}
             value={current().focus}
+            data-own-save={current().focus.trim() === props.snapshot.settings.focus.trim() ? "done" : "pending"}
             onInput={(event) => change({ focus: event.currentTarget.value })}
           />
         </label>

@@ -23,15 +23,20 @@ export const messages = {
   "followUps.waiting": "Antworten",
   "followUps.goal": "Nächste Schritte",
   "followUps.idea": "Ideen",
-  "followUps.commitmentDetail": "„Dein Angebot ist um 15 Uhr fällig. Soll ich es entwerfen?“",
-  "followUps.waitingDetail": "„Hat Maya das Budget genehmigt?“",
+  "followUps.commitmentDetail":
+    "„Dein Angebot ist um 15 Uhr fällig. Soll ich es entwerfen?“ Ohne Datum kann dir nur der Hauptagent schreiben.",
+  "followUps.waitingDetail":
+    "Offene Antworten speichern. Ohne Datum meldet sich nur der Hauptagent oder eine fehlgeschlagene GitHub-Prüfung.",
   "followUps.replyApproved": "{person} hat „{subject}“ genehmigt.",
   "followUps.replyReceived": "{person} hat zu „{subject}“ geantwortet.",
   "followUps.replyUnconfirmed": "Ich konnte bis zur Frist keine Antwort von {person} zu „{subject}“ bestätigen.",
   "followUps.replyRequest": "Hallo {person}, gibt es Neuigkeiten zu „{subject}“?",
-  "followUps.goalDetail": "„Möchtest du eine Checkliste für den Start?“",
+  "followUps.goalDetail": "Nächste Schritte speichern. Ohne Datum kann dir nur der Hauptagent schreiben.",
   "followUps.ideaDetail": "Vorschläge für später speichern, ohne Benachrichtigung.",
   "followUps.agentChats": "Agenten-Chats",
+  "followUps.channels": "Kanäle",
+  "followUps.channelsDetail":
+    "Nur deine eigenen Nachrichten in den ausgewählten Kanälen sind eine Quelle. Kanäle ohne Häkchen nutzt OpenBot nicht.",
   "followUps.checkNow": "Jetzt prüfen",
   "followUps.sourceNotice":
     "Dein Modellanbieter sieht Ausschnitte deiner Nachrichten und deine Prioritäten. Prüfungen können dein Abo oder Guthaben nutzen. OpenBot sendet keine Entwürfe.",
@@ -86,7 +91,7 @@ export const messages = {
     "Ich konnte bis zur Frist nicht bestätigen, dass {person} „{subject}“ genehmigt hat.",
   "followUps.next": "Nächste Prüfung {time}",
   "followUps.watchAgain": "Wieder verfolgen",
-  "followUps.pending": "Noch zu prüfen · {total}",
+  "followUps.pending": "Vom Agenten noch zu prüfende Nachrichten · {total}",
   "followUps.provider": "Das Modell konnte die Prüfung nicht abschließen. OpenBot versucht es später erneut.",
   "followUps.capacity": "Warte auf einen verfügbaren Agenten.",
   "followUps.budget": "Das Tageslimit ist erreicht. Die Prüfungen gehen morgen weiter.",
@@ -161,6 +166,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "Der Anbieter meldet kein Restkontingent. Setze die Reserve auf 0 %, um Prüfungen zuzulassen.",
   "followUps.modelPause": "Wähle Agent und Modell erneut, um die Prüfungen fortzusetzen.",
+  "followUps.selectAgain": "Neu auswählen",
   "followUps.reviewFailed": "Das Modell konnte diese Prüfung nicht abschließen.",
   "followUps.conflict": "Terminkonflikt",
   "followUps.conflictTiming": "Dein Treffen beginnt um {meeting} Uhr. Du kommst um {arrival} Uhr an.",
@@ -179,4 +185,37 @@ export const messages = {
   "followUps.alerts": "Hinweise zu offenen Aufgaben",
   "followUps.alertsTab": "Hinweise",
   "followUps.frequency": "Häufigkeit der Vorschläge",
+
+  "followUps.anyAgent": "Alle Agenten",
+  "followUps.clearItems": "Aufräumen",
+  "followUps.clearOld": "Alte verwerfen · {total}",
+  "followUps.clearAll": "Alle verwerfen · {total}",
+  "followUps.clearDone": "Alle erledigt · {total}",
+  "followUps.clearHint":
+    "Alte Punkte sind seit mehr als einem Tag überfällig oder seit einer Woche unverändert. Angeheftete und zurückgestellte Punkte gelten nicht als alt.",
+  "followUps.cleared": "Aus der Liste entfernt · {total}",
+  "followUps.comingUp": "Demnächst",
+  "followUps.attention": "Umfang der Hinweise",
+  "followUps.attentionOff": "Keine Hinweise",
+  "followUps.attentionLow": "Tagesübersicht",
+  "followUps.attentionHigh": "Früh",
+  "followUps.attentionOffDetail": "Offene Themen bleiben in der Liste.",
+  "followUps.attentionLowDetail":
+    "Eine Übersicht zu Beginn deiner Hinweiszeiten. Ein dringender Punkt kann trotzdem einzeln kommen. Bei einer Frist ohne Uhrzeit kommt meist kein Hinweis.",
+  "followUps.attentionNormalDetail":
+    "Hinweise kommen kurz vor der Frist. Bei einer Frist ohne Uhrzeit kommt meist kein Hinweis.",
+  "followUps.attentionHighDetail":
+    "Hinweise kommen früher, auch bei Punkten, die an einem Tag ohne Uhrzeit fällig sind.",
+  "followUps.calendar": "Kalendertermine prüfen",
+  "followUps.calendars": "Kalender",
+  "followUps.calendarDetail":
+    "OpenBot liest die Termine der nächsten 2 Tage und ändert sie nie. Das Modell sieht Titel, Zeiten und Namen der Gäste.",
+  "followUps.calendarAgent": "Agent für diesen Kalender",
+  "followUps.calendarConnect": "Um Termine zu prüfen, verbinde Google Calendar oder Outlook Calendar unter Apps.",
+  "followUps.calendarIssue": "Der Kalender konnte nicht geprüft werden. Prüfe die Verbindung unter Apps.",
+  "followUps.calendarAccess": "Der Kalender hat den Zugriff verweigert. Melde dich unter Apps erneut an.",
+  "followUps.addMailbox": "Postfach hinzufügen",
+  "followUps.addCalendar": "Kalender hinzufügen",
+  "followUps.makePrimary": "Als Hauptagent festlegen",
+  "followUps.primarySaved": "{agent} ist jetzt der Hauptagent.",
 } as const satisfies PartialTranslation<typeof source>;

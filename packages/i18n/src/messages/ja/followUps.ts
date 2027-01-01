@@ -23,15 +23,21 @@ export const messages = {
   "followUps.waiting": "返信",
   "followUps.goal": "次のステップ",
   "followUps.idea": "アイデア",
-  "followUps.commitmentDetail": "「見積書の期限は15時です。下書きを作成しましょうか？」",
-  "followUps.waitingDetail": "「マヤさんから予算の承認は得られましたか？」",
+  "followUps.commitmentDetail":
+    "「見積書の期限は15時です。下書きを作成しましょうか？」日付がない場合、メッセージを送れるのはメインエージェントだけです。",
+  "followUps.waitingDetail":
+    "未完了の返信を保存します。日付がない場合、通知が届くのはメインエージェントからの連絡か GitHub チェックの失敗だけです。",
   "followUps.replyApproved": "{person}さんが「{subject}」を承認しました。",
   "followUps.replyReceived": "{person}さんから「{subject}」について返信がありました。",
   "followUps.replyUnconfirmed": "期限までに「{subject}」について{person}さんからの返信を確認できませんでした。",
   "followUps.replyRequest": "{person}さん、「{subject}」について進展はありますか？",
-  "followUps.goalDetail": "「リリース用のチェックリストを作りましょうか？」",
+  "followUps.goalDetail":
+    "次のステップを保存します。日付がない場合、メッセージを送れるのはメインエージェントだけです。",
   "followUps.ideaDetail": "通知せずに提案を保存し、後から確認できるようにします。",
   "followUps.agentChats": "エージェントとのチャット",
+  "followUps.channels": "チャンネル",
+  "followUps.channelsDetail":
+    "チェックを入れたチャンネルでのあなたのメッセージだけを使います。チェックを外したチャンネルは OpenBot が使いません。",
   "followUps.checkNow": "今すぐ確認",
   "followUps.sourceNotice":
     "モデルのプロバイダーは、メッセージの一部と優先事項を確認します。確認にはプランの利用枠やクレジットを使う場合があります。OpenBot が下書きを送信することはありません。",
@@ -83,7 +89,7 @@ export const messages = {
   "followUps.approvalUnconfirmed": "期限までに{person}さんが「{subject}」を承認したことを確認できませんでした。",
   "followUps.next": "次回の確認 {time}",
   "followUps.watchAgain": "再度フォロー",
-  "followUps.pending": "確認待ち · {total}",
+  "followUps.pending": "エージェントの確認待ちメッセージ · {total}",
   "followUps.provider": "モデルが確認を完了できませんでした。OpenBot は後でもう一度試します。",
   "followUps.capacity": "利用可能なエージェントを待っています。",
   "followUps.budget": "1 日の確認回数の上限に達しました。確認は明日再開します。",
@@ -155,6 +161,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "プロバイダーから残りの利用枠が報告されていません。チェックを許可するには、予備枠を 0% に設定してください。",
   "followUps.modelPause": "確認を再開するにはエージェントとモデルを選び直してください。",
+  "followUps.selectAgain": "選び直してください",
   "followUps.reviewFailed": "モデルが確認を完了できませんでした。",
   "followUps.conflict": "予定の重複",
   "followUps.conflictTiming": "待ち合わせは{meeting}です。到着は{arrival}です。",
@@ -172,4 +179,36 @@ export const messages = {
   "followUps.alerts": "フォローアップ通知",
   "followUps.alertsTab": "通知",
   "followUps.frequency": "提案の頻度",
+
+  "followUps.anyAgent": "すべてのエージェント",
+  "followUps.clearItems": "整理",
+  "followUps.clearOld": "古い項目を除外 · {total}",
+  "followUps.clearAll": "すべて除外 · {total}",
+  "followUps.clearDone": "すべて完了 · {total}",
+  "followUps.clearHint":
+    "古い項目とは、期限を 1 日以上過ぎた項目、または 1 週間変化がない項目です。固定した項目とスヌーズ中の項目は含まれません。",
+  "followUps.cleared": "リストから削除しました · {total}",
+  "followUps.comingUp": "今後の予定",
+  "followUps.attention": "通知のレベル",
+  "followUps.attentionOff": "通知なし",
+  "followUps.attentionLow": "1 日 1 回のまとめ",
+  "followUps.attentionHigh": "早め",
+  "followUps.attentionOffDetail": "フォローアップはリストに残ります。",
+  "followUps.attentionLowDetail":
+    "通知の開始時刻にまとめを 1 件送ります。急ぎの項目は個別に届くことがあります。時刻のない期限は通常、通知されません。",
+  "followUps.attentionNormalDetail": "期限が近づくと通知が届きます。時刻のない期限は通常、通知されません。",
+  "followUps.attentionHighDetail": "通知が早めに届きます。時刻のない、日付だけの期限の項目も対象です。",
+  "followUps.calendar": "カレンダーの会議を確認",
+  "followUps.calendars": "カレンダー",
+  "followUps.calendarDetail":
+    "OpenBot は今後 2 日間の会議を読み取ります。変更することはありません。モデルには会議のタイトル、時刻、ゲストの名前が表示されます。",
+  "followUps.calendarAgent": "このカレンダーのエージェント",
+  "followUps.calendarConnect":
+    "会議を確認するには、「アプリ」で Google Calendar または Outlook Calendar を接続してください。",
+  "followUps.calendarIssue": "カレンダーを確認できませんでした。「アプリ」で接続を確認してください。",
+  "followUps.calendarAccess": "カレンダーへのアクセスが拒否されました。「アプリ」でもう一度サインインしてください。",
+  "followUps.addMailbox": "メールボックスを追加",
+  "followUps.addCalendar": "カレンダーを追加",
+  "followUps.makePrimary": "メインエージェントにする",
+  "followUps.primarySaved": "{agent} がメインエージェントになりました。",
 } as const satisfies PartialTranslation<typeof source>;

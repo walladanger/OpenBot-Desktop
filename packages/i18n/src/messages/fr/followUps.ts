@@ -24,16 +24,21 @@ export const messages = {
   "followUps.waiting": "Réponses",
   "followUps.goal": "Prochaines étapes",
   "followUps.idea": "Idées",
-  "followUps.commitmentDetail": "« Le devis est à envoyer avant 15 h. Je le prépare ? »",
-  "followUps.waitingDetail": "« Maya a-t-elle validé le budget ? »",
+  "followUps.commitmentDetail":
+    "« Le devis est à envoyer avant 15 h. Je le prépare ? » Sans date, seul l’agent principal peut vous écrire.",
+  "followUps.waitingDetail":
+    "Conserver les réponses en attente. Sans date, seuls l’agent principal ou l’échec d’une vérification GitHub peuvent vous alerter.",
   "followUps.replyApproved": "{person} a approuvé « {subject} ».",
   "followUps.replyReceived": "{person} a répondu au sujet de « {subject} ».",
   "followUps.replyUnconfirmed":
     "Je n’ai pas pu confirmer de réponse de {person} au sujet de « {subject} » avant l’échéance.",
   "followUps.replyRequest": "Bonjour {person}, y a-t-il du nouveau au sujet de « {subject} » ?",
-  "followUps.goalDetail": "« Vous voulez une liste de tâches pour le lancement ? »",
+  "followUps.goalDetail": "Conserver les prochaines étapes. Sans date, seul l’agent principal peut vous écrire.",
   "followUps.ideaDetail": "Conserver les suggestions pour plus tard, sans alerte.",
   "followUps.agentChats": "Discussions avec les agents",
+  "followUps.channels": "Canaux",
+  "followUps.channelsDetail":
+    "Seuls vos messages dans les canaux cochés servent de source. Si vous décochez un canal, OpenBot ne l’utilise pas.",
   "followUps.checkNow": "Vérifier",
   "followUps.sourceNotice":
     "Le fournisseur du modèle voit des extraits de vos messages et vos priorités. Les vérifications peuvent utiliser votre forfait ou vos crédits. OpenBot n’envoie jamais de brouillons.",
@@ -88,7 +93,7 @@ export const messages = {
     "Je n’ai pas pu confirmer avant l’échéance que {person} avait approuvé « {subject} ».",
   "followUps.next": "Prochaine vérification · {time}",
   "followUps.watchAgain": "Suivre à nouveau",
-  "followUps.pending": "En attente de vérification · {total}",
+  "followUps.pending": "Messages que votre agent doit vérifier · {total}",
   "followUps.provider": "Le modèle n’a pas pu terminer la vérification. OpenBot réessaiera plus tard.",
   "followUps.capacity": "En attente d’un agent disponible.",
   "followUps.budget": "La limite quotidienne de vérifications est atteinte. Elles reprendront demain.",
@@ -162,6 +167,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "Le fournisseur ne précise pas le quota restant. Réglez la réserve sur 0 % pour autoriser les vérifications.",
   "followUps.modelPause": "Sélectionnez à nouveau l’agent et le modèle pour reprendre les vérifications.",
+  "followUps.selectAgain": "À choisir à nouveau",
   "followUps.reviewFailed": "Le modèle n’a pas pu terminer cette vérification.",
   "followUps.conflict": "Conflit d’horaires",
   "followUps.conflictTiming": "Votre rendez-vous commence à {meeting}. Vous arrivez à {arrival}.",
@@ -180,4 +186,37 @@ export const messages = {
   "followUps.alerts": "Alertes de suivi",
   "followUps.alertsTab": "Alertes",
   "followUps.frequency": "Fréquence des suggestions",
+
+  "followUps.anyAgent": "Tous les agents",
+  "followUps.clearItems": "Nettoyer",
+  "followUps.clearOld": "Ignorer les anciens · {total}",
+  "followUps.clearAll": "Tout ignorer · {total}",
+  "followUps.clearDone": "Tout terminer · {total}",
+  "followUps.clearHint":
+    "Les éléments anciens ont dépassé leur échéance depuis plus d’un jour ou n’ont pas changé depuis une semaine. Les éléments épinglés et reportés ne sont pas considérés comme anciens.",
+  "followUps.cleared": "Retirés de la liste · {total}",
+  "followUps.comingUp": "À venir",
+  "followUps.attention": "Niveau d’alerte",
+  "followUps.attentionOff": "Aucune alerte",
+  "followUps.attentionLow": "Résumé quotidien",
+  "followUps.attentionHigh": "En avance",
+  "followUps.attentionOffDetail": "Les éléments restent dans la liste de suivi.",
+  "followUps.attentionLowDetail":
+    "Un résumé au début de votre plage d’alertes. Un élément urgent peut quand même arriver séparément. En général, une échéance sans heure ne déclenche pas d’alerte.",
+  "followUps.attentionNormalDetail":
+    "Les alertes arrivent peu avant l’échéance. En général, une échéance sans heure ne déclenche pas d’alerte.",
+  "followUps.attentionHighDetail":
+    "Les alertes arrivent plus tôt, même pour les éléments à échéance un jour donné sans heure précise.",
+  "followUps.calendar": "Vérifier les réunions du calendrier",
+  "followUps.calendars": "Calendrier",
+  "followUps.calendarDetail":
+    "OpenBot lit les réunions des 2 prochains jours et ne les modifie jamais. Le modèle voit leurs titres, leurs horaires et les noms des invités.",
+  "followUps.calendarAgent": "Agent de ce calendrier",
+  "followUps.calendarConnect": "Pour vérifier les réunions, connectez Google Calendar ou Outlook Calendar dans Apps.",
+  "followUps.calendarIssue": "Impossible de vérifier le calendrier. Vérifiez la connexion dans Apps.",
+  "followUps.calendarAccess": "Le calendrier a refusé l’accès. Reconnectez-vous dans Apps.",
+  "followUps.addMailbox": "Ajouter une boîte mail",
+  "followUps.addCalendar": "Ajouter un calendrier",
+  "followUps.makePrimary": "Définir comme principal",
+  "followUps.primarySaved": "{agent} est maintenant l’agent principal.",
 } as const satisfies PartialTranslation<typeof source>;

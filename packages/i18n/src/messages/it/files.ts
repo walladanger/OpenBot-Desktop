@@ -10,6 +10,7 @@ export const messages = {
   "files.category.caches": "File del server salvati in cache",
   "files.category.runtimes": "Runtime per i provider",
   "files.category.logs": "Registri",
+  "files.category.shared": "Cartella condivisa",
   "files.group.workspaces": "Cartelle di lavoro degli agenti",
   "files.group.files": "File scambiati in chat",
   "files.group.chats": "Storico delle chat",
@@ -30,6 +31,10 @@ export const messages = {
   "files.count": {
     one: "{count} file",
     other: "{count} file",
+  },
+  "files.countMore": {
+    one: "{count}+ file",
+    other: "{count}+ file",
   },
   "files.chatCount": {
     one: "{count} chat",
@@ -74,6 +79,7 @@ export const messages = {
   "files.library.otherFiles": "Altri file",
   "files.library.searchIn": "Cerca in {name}",
   "files.library.empty": "Nessun file qui",
+  "files.library.leftOut": "Alcuni file non sono visualizzati. La libreria mostra fino a {limit} file.",
   "files.library.recent": "Recenti",
   "files.library.unsorted": "Fuori cartella",
   "files.library.favorites": "Preferiti",
@@ -112,7 +118,7 @@ export const messages = {
   "files.folder.changeFailed": "Impossibile modificare le cartelle",
   "files.drag.onlyAgent": "Si può spostare solo in {name}",
   "files.drag.mixedAgents": "I file di più agenti non si possono spostare insieme",
-  "files.action.reveal": "Mostra nel Finder",
+  "files.action.reveal": "Mostra nella cartella",
   "files.action.showInChat": "Vai alla chat",
   "files.action.moreActions": "Altre azioni su {name}",
   "files.status.missing": "Assente",
@@ -137,6 +143,7 @@ export const messages = {
   "files.storage.allFiles": "Tutti i file",
   "files.storage.allFilesOn": "Tutti i file di {host}",
   "files.storage.allFilesDescription": "I file di tutti gli agenti e di tutte le chat",
+  "files.storage.leftOut": "Alcuni file non sono visualizzati. Questo elenco mostra fino a {limit} file.",
   "files.storage.openBotOn": "OpenBot in esecuzione su {host}",
   "files.storage.measuring": "Misurazione in corso…",
   "files.storage.measureAgain": "Rifai la misurazione",
@@ -147,6 +154,7 @@ export const messages = {
   "files.storage.emptyTitle": "Ancora nulla di archiviato",
   "files.storage.emptyDescription":
     "I workspace degli agenti, i file delle chat e la cronologia delle chat compaiono qui quando inizi a usare OpenBot.",
+  "files.games": "App",
   "files.storage.agents": "Agenti",
   "files.storage.largestChats": "Chat più voluminose",
   "files.storage.files": "File",
@@ -189,6 +197,8 @@ export const messages = {
   "files.cleanup.canBeCleared": "{size} si possono cancellare",
   "files.cleanup.description.caches": "Sono copie dei file del server. Quando li apri, OpenBot li scarica di nuovo.",
   "files.cleanup.description.logs": "Log di diagnostica. I nuovi log iniziano subito.",
+  "files.cleanup.gameEngine": "Strumenti di App Studio",
+  "files.cleanup.description.gameEngine": "App Studio scarica di nuovo i suoi strumenti quando un’app ne ha bisogno.",
   "files.cleanup.description.runtimes":
     "Versioni precedenti della CLI dei provider che nessun agente usa. OpenBot conserva la versione in uso.",
   "files.cleanup.description.runtimeDownloads":
@@ -197,6 +207,7 @@ export const messages = {
   "files.cleanup.clearCategory": "Cancella {category}",
   "files.cleanup.confirm.caches": "Cancellare i file del server in cache?",
   "files.cleanup.confirm.logs": "Cancellare i log?",
+  "files.cleanup.confirm.gameEngine": "Rimuovere gli strumenti di App Studio?",
   "files.cleanup.confirm.runtimes": "Rimuovere le versioni precedenti della CLI dei provider?",
   "files.cleanup.confirm.runtimeDownloads": "Rimuovere i download della CLI dei provider?",
   "files.cleanup.confirmDescription": "Questa operazione libera {size}. {description}",
