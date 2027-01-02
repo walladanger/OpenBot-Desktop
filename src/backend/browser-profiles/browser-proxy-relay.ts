@@ -2,9 +2,11 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { connect, createServer, isIP, type Server, type Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import type { BrowserProxyFailure } from "@openbot/contracts/ipc";
+import { isLocalNetworkHost } from "@openbot/contracts/local-network-host";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { type BrowserOperationError, browserFailure } from "../browser-effects";
+import { ipv6Groups } from "../network-address";
 
 export interface SocksUpstream {
   host: string;
@@ -19,6 +21,8 @@ interface RelayTarget {
 }
 
 class ProxySignInRefused extends Error {}
+
+class ProxyNotReached extends Error {}
 
 export class RelayAddressRefused extends Error {}
 
@@ -48,6 +52,7 @@ export interface BrowserProxyRelay {
   readonly username: string;
   readonly password: string;
   readonly exitFailure: () => RelayExitFailure | null;
+  readonly proxyReached: () => boolean;
   readonly siteRefusal: (host: string) => RelaySiteRefusal | null;
   readonly close: Effect.Effect<void>;
 }
@@ -58,6 +63,8 @@ const HEAD_MAX_BYTES = 64 * 1024;
 const HEAD_TIMEOUT_MS = 30_000;
 const SOCKS_TIMEOUT_MS = 20_000;
 const MAX_CONNECTIONS = 256;
+const COMPUTER_ANSWER_TIMEOUT_MS = 12_000;
+const SERVER_CONNECT_TIMEOUT_MS = 20_000;
 const HOP_HEADERS = new Set(["proxy-authorization", "proxy-connection", "connection", "keep-alive"]);
 
 const BAD_GATEWAY = "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
@@ -132,30 +139,11 @@ function parseRequest(head: string, expectedAuthorization: Buffer): RelayRequest
   return { target: authority, head: Buffer.from(requestHead.join("\r\n"), "latin1"), tunnel: false };
 }
 
-function ipv6Words(host: string): number[] | null {
-  let text = host.split("%")[0] ?? "";
-  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/u.exec(text);
-  if (dotted) {
-    const [, a = "", b = "", c = "", d = ""] = dotted;
-    const word = (high: string, low: string) => ((Number(high) << 8) | Number(low)).toString(16);
-    text = `${text.slice(0, dotted.index)}${word(a, b)}:${word(c, d)}`;
-  }
-  const halves = text.split("::");
-  if (halves.length > 2) return null;
-  const parse = (part: string | undefined) => (part ? part.split(":").map((word) => Number.parseInt(word, 16)) : []);
-  const left = parse(halves[0]);
-  const right = parse(halves[1]);
-  const missing = 8 - left.length - right.length;
-  if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
-  const words = [...left, ...Array<number>(halves.length === 1 ? 0 : missing).fill(0), ...right];
-  return words.every((word) => Number.isInteger(word) && word >= 0 && word <= 0xffff) ? words : null;
-}
-
 function socksAddress(host: string): Buffer | null {
   const family = isIP(host);
   if (family === 4) return Buffer.from([0x01, ...host.split(".").map(Number)]);
   if (family === 6) {
-    const words = ipv6Words(host);
+    const words = ipv6Groups(host);
     if (words === null) return null;
     const address = Buffer.alloc(17);
     address[0] = 0x04;
@@ -212,14 +200,14 @@ async function openSocksConnection(upstream: SocksUpstream, target: RelayTarget,
   if (address === null || username.length > 255 || password.length > 255)
     throw new Error("The SOCKS5 request is too long");
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("The SOCKS5 proxy did not answer")), SOCKS_TIMEOUT_MS);
+    const timer = setTimeout(() => reject(new ProxyNotReached("The SOCKS5 proxy did not answer")), SOCKS_TIMEOUT_MS);
     socket.once("connect", () => {
       clearTimeout(timer);
       resolve();
     });
-    socket.once("error", (error) => {
+    socket.once("error", (cause) => {
       clearTimeout(timer);
-      reject(error);
+      reject(new ProxyNotReached("The SOCKS5 proxy did not accept the connection", { cause }));
     });
   });
   const port = Buffer.alloc(2);
@@ -271,6 +259,43 @@ export function socksExit(upstream: SocksUpstream): RelayExit {
   };
 }
 
+function serverConnection(target: RelayTarget, signal: AbortSignal): Promise<RelayExitConnection> {
+  return new Promise((resolve, reject) => {
+    const site = connect({ host: target.host.replace(/^\[(.*)\]$/u, "$1"), port: target.port });
+    site.setNoDelay(true);
+    const finish = (error: Error | null) => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+      site.off("error", failed);
+      if (error === null) return resolve({ stream: site, early: Buffer.alloc(0) });
+      site.on("error", () => {});
+      site.destroy();
+      reject(error);
+    };
+    const failed = (error: Error & { code?: string; syscall?: string }) =>
+      finish(new RelaySiteRefused(error.syscall === "getaddrinfo" ? "lookup" : "connect"));
+    const stop = () => finish(new Error("The connection was stopped"));
+    const timer = setTimeout(() => finish(new RelaySiteRefused("connect")), SERVER_CONNECT_TIMEOUT_MS);
+    signal.addEventListener("abort", stop, { once: true });
+    site.once("error", failed);
+    site.once("connect", () => finish(null));
+    if (signal.aborted) stop();
+  });
+}
+
+export function serverFallbackExit(exit: RelayExit): RelayExit {
+  return async (target, signal) => {
+    if (isLocalNetworkHost(isIP(target.host) === 6 ? `[${target.host}]` : target.host))
+      return serverConnection(target, signal);
+    try {
+      return await exit(target, AbortSignal.any([signal, AbortSignal.timeout(COMPUTER_ANSWER_TIMEOUT_MS)]));
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return serverConnection(target, signal);
+    }
+  };
+}
+
 function relayConnection(
   client: Socket,
   exit: RelayExit,
@@ -278,6 +303,7 @@ function relayConnection(
   open: Set<() => void>,
   noteExit: (failure: RelayExitFailure | null) => void,
   noteSite: (host: string, refusal: RelaySiteRefusal | null) => void,
+  noteProxyReached: (reached: boolean) => void,
 ): void {
   let head = Buffer.alloc(0);
   const fail = (response: string) => {
@@ -311,6 +337,7 @@ function relayConnection(
       ({ stream: site, early: fromSite }) => {
         open.delete(stop);
         noteExit(null);
+        noteProxyReached(true);
         noteSite(request.target.host, null);
         if (client.destroyed) return site.destroy();
         const close = () => site.destroy();
@@ -332,6 +359,7 @@ function relayConnection(
       (error: unknown) => {
         open.delete(stop);
         noteSite(request.target.host, error instanceof RelaySiteRefused ? error.reason : null);
+        if (!attempt.signal.aborted) noteProxyReached(!(error instanceof ProxyNotReached));
         if (error instanceof RelaySiteRefused) noteExit(null);
         else if (!attempt.signal.aborted)
           noteExit(
@@ -355,6 +383,7 @@ export const openBrowserProxyRelay = Effect.fn("openBrowserProxyRelay")(function
   const authorization = Buffer.from(`Basic ${Buffer.from(`${RELAY_USERNAME}:${password}`).toString("base64")}`);
   const open = new Set<() => void>();
   let exitFailure: RelayExitFailure | null = null;
+  let proxyReached = true;
   const siteRefusals = new Map<string, RelaySiteRefusal>();
   const noteExit = (failure: RelayExitFailure | null) => {
     exitFailure = failure;
@@ -373,7 +402,9 @@ export const openBrowserProxyRelay = Effect.fn("openBrowserProxyRelay")(function
     open.add(close);
     client.once("close", () => open.delete(close));
     client.setNoDelay(true);
-    relayConnection(client, exit, authorization, open, noteExit, noteSite);
+    relayConnection(client, exit, authorization, open, noteExit, noteSite, (reached) => {
+      proxyReached = reached;
+    });
   });
   server.maxConnections = MAX_CONNECTIONS;
   const port = yield* Effect.callback<number, BrowserOperationError>((resume) => {
@@ -407,6 +438,7 @@ export const openBrowserProxyRelay = Effect.fn("openBrowserProxyRelay")(function
     username: RELAY_USERNAME,
     password,
     exitFailure: () => exitFailure,
+    proxyReached: () => proxyReached,
     siteRefusal: (host) => siteRefusals.get(siteKey(host)) ?? null,
     close,
   };

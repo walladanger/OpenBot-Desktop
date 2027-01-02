@@ -78,7 +78,12 @@ export const messages = {
     "Jika {model} mencapai batas penggunaan sebelum {name} mulai menulis, {name} akan menanyakan model yang akan digunakan.",
   "agentSettings.backupModels.introAutomatic":
     "Jika {model} mencapai batas penggunaan atau pengeluaran, {name} beralih ke model pertama yang tersedia sesuai urutan. {name} juga dapat beralih jika {model} gagal karena kesalahan penyedia.",
+  "agentSettings.backupModels.introLowUsage":
+    "Jika sisa salah satu batas penggunaan {model} {percent} atau kurang, {name} memulai pesan berikutnya dengan model pertama yang tersedia sesuai urutan. {name} kembali ke {model} setelah batas direset. {name} juga dapat beralih jika {model} gagal karena kesalahan penyedia.",
   "agentSettings.backupModels.ask": "Tanya sebelum beralih",
+  "agentSettings.backupModels.switchAt": "Beralih saat",
+  "agentSettings.backupModels.switchAtLimit": "Batas tercapai",
+  "agentSettings.backupModels.switchAtPercent": "Sisa {percent}",
   "agentSettings.backupModels.order": "Urutan",
   "agentSettings.backupModels.listLabel": "Model cadangan sesuai urutan",
   "agentSettings.backupModels.position": "Model cadangan {position}",
@@ -94,9 +99,19 @@ export const messages = {
   "agentSettings.backupModels.withProvider": "{model} · {provider}",
   "agentSettings.backupModels.note":
     "Jika batas penggunaan menghentikan {name} setelah mulai bekerja, {name} melanjutkan pekerjaan yang sama dengan model pertama yang tersedia sesuai urutan. Agen kembali ke {model} saat batas direset atau 10 menit setelah kesalahan penyedia.",
+  "agentSettings.backupModels.copy": "Salin ke agen dengan {model}",
+  "agentSettings.backupModels.copyTitle": { other: "Salin ke {count} agen?" },
+  "agentSettings.backupModels.copyDescription":
+    "Ini mengganti model cadangan agen-agen ini dengan daftar {name}. Model utama mereka tidak berubah.",
+  "agentSettings.backupModels.copyConfirm": "Salin daftar",
+  "agentSettings.backupModels.copyReading": "Memeriksa agen…",
+  "agentSettings.backupModels.copyNone": "Tidak ada agen lain dengan {model} yang memerlukan daftar ini.",
+  "agentSettings.backupModels.copyUnread": "Tidak dapat memeriksa {names}.",
+  "agentSettings.backupModels.copyFailed": "Tidak dapat menyalin ke {names}: {reason}",
   "agentSettings.groups.brain": "Otak",
   "agentSettings.groups.knows": "Pengetahuan",
   "agentSettings.groups.does": "Tindakan",
+  "agentSettings.groups.browser": "Browser",
   "agentSettings.groups.rules": "Aturan",
   "agentSettings.saveFailed": "Gagal menyimpan pengaturan agen.",
   "agentSettings.voice.title": "Suara",
@@ -140,6 +155,7 @@ export const messages = {
   "agentSettings.avatar.style": "Gaya avatar",
   "agentSettings.avatar.stylePlush": "Boneka",
   "agentSettings.avatar.styleFlat": "Datar",
+  "agentSettings.avatar.styleGlow": "Bercahaya",
   "agentSettings.avatar.shapes": "Bentuk avatar",
   "agentSettings.avatar.shapeOption": "Bentuk {number}",
   "agentSettings.avatar.eyes": "Mata",
@@ -163,7 +179,7 @@ export const messages = {
   "agentSettings.runtime.fullAccessNote":
     "Agen berjalan dengan akses penuh ke komputer dari ruang kerjanya dan folder bersama.",
   "agentSettings.runtime.askNote":
-    "Agen meminta izin sebelum menggunakan alat OpenBot atau menerbitkan situs, serta saat penyedianya meminta persetujuan.",
+    "Agen meminta izin sebelum tindakan sensitif, seperti menerbitkan situs, serta saat penyedianya meminta persetujuan.",
   "agentSettings.runtime.fullNote":
     "Agen bertindak tanpa meminta izin, kecuali jika perlu mengajukan pertanyaan kepada Anda.",
   "agentSettings.access.workspace": "Hanya ruang kerja",
@@ -179,8 +195,7 @@ export const messages = {
     "{provider} tidak dapat menerima arahan saat giliran berjalan. Pesan yang dikirim saat agen bekerja akan menunggu di antrean.",
   "agentSettings.notificationLevel.title": "Beri tahu saya",
   "agentSettings.notificationLevel.server": "Bawaan server ({level})",
-  "agentSettings.notificationLevel.note":
-    "Pilihan ini hanya untuk Anda dan berlaku di semua perangkat Anda. Jika server dibisukan atau diatur ke Tidak ada, agen ini juga senyap.",
+  "agentSettings.notificationLevel.note": "Pilihan ini hanya untuk Anda dan berlaku di semua perangkat Anda.",
   "agentSettings.newChat.title": "Obrolan baru",
   "agentSettings.newChat.description":
     "Agen mulai dari awal di obrolan utama dan masih dapat mencari pesan lama jika perlu. Utas samping dan konfigurasinya tetap sama.",
@@ -198,7 +213,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "Hapus",
   "agentSettings.deleteHistory.confirmTitle": "Hapus riwayat obrolan dengan {name}?",
   "agentSettings.deleteHistory.confirmDescription":
-    "Semua pesan dan file obrolan ini dihapus dari OpenBot dan agen melupakannya. Tindakan ini tidak dapat diurungkan. Utas samping, instruksi, model, alat, memori, ruang kerja, dan browser tidak berubah.",
+    "Semua pesan dan file obrolan ini dihapus dari OpenBot dan agen melupakannya. Tindakan ini tidak dapat diurungkan. Utas samping, instruksi, model, alat, memori, ruang kerja, dan browser tidak berubah. OpenBot juga menghapus riwayat yang disimpan oleh penyedia CLI. Sebagian bisa tetap ada: Codex hanya mengarsipkan obrolannya, beberapa penyedia tidak dapat menghapus riwayatnya, dan server dengan versi lama tetap menyimpannya.",
   "agentSettings.deleteHistory.confirm": "Hapus riwayat",
   "agentSettings.deleteHistory.failed": "Gagal menghapus riwayat.",
   "agentSettings.deleteAgent.title": "Hapus agen",
@@ -215,7 +230,7 @@ export const messages = {
   "agentSettings.fullAccess.askConfirm": "Gunakan Tanya dulu",
   "agentSettings.links.usage": "Penggunaan",
   "agentSettings.links.apps": "Aplikasi",
-  "agentSettings.links.appsScope": "Semua agen",
+  "agentSettings.links.appsCount": { other: "{used} dari {count} aplikasi" },
   "agentSettings.links.memories": "Memori",
   "agentSettings.links.memoriesCount": { other: "{count} disimpan" },
   "agentSettings.links.skills": "Keahlian",
@@ -230,8 +245,10 @@ export const messages = {
   "agentSettings.checkIn.failed": "Gagal mengubah pemeriksaan. Coba lagi.",
   "agentSettings.runtime.workspaceNote":
     "Hanya ruang kerja membatasi penulisan ke ruang kerja agen ini, folder bersama, dan folder sementara. Akses baca dan jaringan tetap tersedia.",
+  "agentSettings.runtime.workspaceNoteClaude":
+    "Hanya ruang kerja membatasi penulisan ke ruang kerja agen ini, folder bersama, dan folder sementara. Akses baca tetap tersedia, tetapi perintah tidak dapat terhubung langsung ke komputer lain, misalnya dengan ssh atau ke basis data. Untuk koneksi ini, pilih Akses penuh.",
   "agentSettings.runtime.workspaceEnforcedCommand":
-    "Perintah yang perlu menulis di luar area tersebut akan meminta izin terlebih dahulu.",
+    "Perintah yang perlu menulis di luar area tersebut, atau yang memerlukan GPU di Mac, akan meminta izin terlebih dahulu. Jika Anda setuju, hanya perintah itu yang berjalan di luar sandbox.",
   "agentSettings.runtime.workspaceEnforcedClaude":
     "Pengeditan file di luar area tersebut memerlukan izin Anda terlebih dahulu. Perintah tidak dapat menulis di luar area tersebut.",
   "agentSettings.runtime.workspaceUnlimited":
@@ -241,9 +258,21 @@ export const messages = {
   "agentSettings.automation.title": "Skrip lokal",
   "agentSettings.automation.description":
     "Izinkan skrip di host mengirim pesan, menjalankan rutinitas, menjawab pertanyaan, serta menyetujui atau menolak permintaan",
+  "agentSettings.automation.levelOff": "Nonaktif",
+  "agentSettings.automation.levelView": "Hanya lihat",
+  "agentSettings.automation.levelFull": "Penuh",
+  "agentSettings.automation.noteOff": "Skrip lokal tidak dapat melihat atau mengontrol agen ini.",
+  "agentSettings.automation.noteView":
+    "Skrip lokal dapat membaca nama, avatar, dan status agen ini. Skrip tidak dapat mengirim pesan, menjalankan rutinitas, atau menyetujui permintaan.",
+  "agentSettings.automation.noteFull":
+    "Skrip lokal dapat membaca status dan avatar, mengirim pesan, menjalankan rutinitas, menjawab pertanyaan, serta menyetujui atau menolak permintaan.",
   "agentSettings.agentNewChat.title": "Agen memulai obrolan baru",
   "agentSettings.agentNewChat.description":
     "Izinkan agen ini memulai obrolan baru saat obrolannya sudah panjang. Agen ini menyimpan catatan terlebih dahulu. Agen lain juga dapat memulai obrolan baru untuk agen ini.",
+  "agentSettings.autoContinue.title": "Lanjutkan pekerjaan yang belum selesai",
+  "agentSettings.autoContinue.description":
+    "Setelah balasan, OpenBot memeriksa apakah permintaan sudah selesai dan dapat menjalankan agen lagi. Jika nonaktif, agen berhenti setelah balasannya.",
+  "agentSettings.compactionSize.provider": "Sama dengan penyedia",
   "agentSettings.quickAcknowledgement.title": "Tampilkan rencana sebelum tugas panjang",
   "agentSettings.quickAcknowledgement.description": "Sebelum memulai tugas panjang, agen menampilkan rencananya.",
   "agentSettings.emailSendWithoutAsking.title": "Kirim email tanpa bertanya",
@@ -282,6 +311,19 @@ export const messages = {
   "agentSettings.memorySource.urlInvalid": "Masukkan alamat server http:// atau https://.",
   "agentSettings.memorySource.bankInvalid": "Gunakan nama bank memori yang lebih pendek.",
   "agentSettings.memorySource.readFailed": "Gagal membaca pengaturan memori.",
+  "agentSettings.browserComputer.label": "Jelajahi lewat komputer saya",
+  "agentSettings.browserComputer.memberLabel": "Jelajahi lewat komputer anggota",
+  "agentSettings.browserComputer.off":
+    "Agen menjelajah dari server. Aktifkan agar semua agen di server ini menjelajah lewat koneksi internet komputer ini selama OpenBot terbuka.",
+  "agentSettings.browserComputer.online":
+    "{computer} sedang online. Semua agen di server ini menjelajah lewat komputer tersebut.",
+  "agentSettings.browserComputer.offline":
+    "{computer} sedang offline. Agen menjelajah dari server sampai komputer itu online lagi.",
+  "agentSettings.browserComputer.desktopOnly":
+    "Agen menjelajah dari server. Untuk memakai komputer Anda, aktifkan ini di aplikasi desktop OpenBot.",
+  "agentSettings.browserComputer.ownProxy":
+    "Profil browser ini punya proksi sendiri, {proxy}. Profil ini tidak memakai komputer tersebut.",
+  "agentSettings.browserComputer.failed": "Gagal mengubah koneksi browser.",
   "agentSettings.browserProfile.label": "Profil browser",
   "agentSettings.browserProfile.shared": "Bersama",
   "agentSettings.browserProfile.agent": "Hanya agen ini",

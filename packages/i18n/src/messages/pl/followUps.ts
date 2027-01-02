@@ -23,16 +23,21 @@ export const messages = {
   "followUps.waiting": "Odpowiedzi",
   "followUps.goal": "Kolejne kroki",
   "followUps.idea": "Pomysły",
-  "followUps.commitmentDetail": "„Masz wysłać wycenę do 15. Przygotować szkic?”",
-  "followUps.waitingDetail": "„Czy Maja zatwierdziła budżet?”",
+  "followUps.commitmentDetail":
+    "„Masz wysłać wycenę do 15. Przygotować szkic?” Bez daty może do Ciebie napisać tylko główny agent.",
+  "followUps.waitingDetail":
+    "Zapisuj zaległe odpowiedzi. Bez daty powiadomi Cię tylko główny agent lub nieudana kontrola GitHub.",
   "followUps.replyApproved": "Mam potwierdzenie od {person} w sprawie „{subject}”.",
   "followUps.replyReceived": "Jest odpowiedź od {person} w sprawie „{subject}”.",
   "followUps.replyUnconfirmed":
     "Do wyznaczonego terminu nie udało mi się potwierdzić odpowiedzi od {person} w sprawie „{subject}”.",
   "followUps.replyRequest": "Cześć {person}, czy są już jakieś wieści w sprawie „{subject}”?",
-  "followUps.goalDetail": "„Przygotować listę zadań na premierę?”",
+  "followUps.goalDetail": "Zapisuj kolejne kroki. Bez daty może do Ciebie napisać tylko główny agent.",
   "followUps.ideaDetail": "Zapisuj pomysły na później bez powiadomień.",
   "followUps.agentChats": "Czaty z agentami",
+  "followUps.channels": "Kanały",
+  "followUps.channelsDetail":
+    "Źródłem są tylko Twoje wiadomości w zaznaczonych kanałach. Jeśli odznaczysz kanał, OpenBot nie będzie go używać.",
   "followUps.checkNow": "Sprawdź teraz",
   "followUps.sourceNotice":
     "Dostawca modelu widzi fragmenty Twoich wiadomości i Twoje priorytety. Sprawdzanie może zużywać Twój plan lub kredyty. OpenBot nigdy nie wysyła wersji roboczych.",
@@ -86,7 +91,7 @@ export const messages = {
   "followUps.approvalUnconfirmed": "Nie udało mi się potwierdzić w terminie zgody od {person} w sprawie „{subject}”.",
   "followUps.next": "Następna kontrola {time}",
   "followUps.watchAgain": "Obserwuj ponownie",
-  "followUps.pending": "Czeka na analizę · {total}",
+  "followUps.pending": "Wiadomości do sprawdzenia przez agenta · {total}",
   "followUps.provider": "Model nie ukończył analizy. OpenBot spróbuje później.",
   "followUps.capacity": "Czekam na dostępnego agenta.",
   "followUps.budget": "Osiągnięto dzienny limit analiz. Sprawdzanie zostanie wznowione jutro.",
@@ -159,6 +164,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "Dostawca nie podaje, ile limitu pozostało. Ustaw rezerwę na 0%, aby włączyć sprawdzanie.",
   "followUps.modelPause": "Wybierz ponownie agenta i model, aby wznowić analizy.",
+  "followUps.selectAgain": "Wybierz ponownie",
   "followUps.reviewFailed": "Model nie ukończył analizy.",
   "followUps.conflict": "Kolizja terminów",
   "followUps.conflictTiming": "Spotkanie zaczyna się o {meeting}. Dotrzesz na miejsce o {arrival}.",
@@ -176,4 +182,37 @@ export const messages = {
   "followUps.alerts": "Powiadomienia o sprawach",
   "followUps.alertsTab": "Powiadomienia",
   "followUps.frequency": "Częstotliwość sugestii",
+
+  "followUps.anyAgent": "Wszyscy agenci",
+  "followUps.clearItems": "Wyczyść",
+  "followUps.clearOld": "Odrzuć stare · {total}",
+  "followUps.clearAll": "Odrzuć wszystkie · {total}",
+  "followUps.clearDone": "Zakończ wszystkie · {total}",
+  "followUps.clearHint":
+    "Stare sprawy są ponad dzień po terminie albo nie zmieniły się od tygodnia. Przypięte i odłożone sprawy nie są uznawane za stare.",
+  "followUps.cleared": "Usunięto z listy · {total}",
+  "followUps.comingUp": "Nadchodzące",
+  "followUps.attention": "Ile powiadomień wysyłać",
+  "followUps.attentionOff": "Bez powiadomień",
+  "followUps.attentionLow": "Podsumowanie dnia",
+  "followUps.attentionHigh": "Wcześnie",
+  "followUps.attentionOffDetail": "Sprawy pozostają na liście.",
+  "followUps.attentionLowDetail":
+    "Jedno podsumowanie na początku godzin powiadomień. Pilna sprawa może nadal przyjść osobno. O terminie bez godziny zwykle nie przychodzi powiadomienie.",
+  "followUps.attentionNormalDetail":
+    "Powiadomienia przychodzą tuż przed terminem. O terminie bez godziny zwykle nie przychodzi powiadomienie.",
+  "followUps.attentionHighDetail":
+    "Powiadomienia przychodzą wcześniej, także o sprawach z terminem na dany dzień bez godziny.",
+  "followUps.calendar": "Sprawdzaj spotkania w kalendarzu",
+  "followUps.calendars": "Kalendarz",
+  "followUps.calendarDetail":
+    "OpenBot odczytuje spotkania z najbliższych 2 dni i nigdy ich nie zmienia. Model widzi ich tytuły, godziny i nazwiska gości.",
+  "followUps.calendarAgent": "Agent tego kalendarza",
+  "followUps.calendarConnect": "Aby sprawdzać spotkania, połącz Google Calendar lub Outlook Calendar w Aplikacjach.",
+  "followUps.calendarIssue": "Nie udało się sprawdzić kalendarza. Sprawdź połączenie w Aplikacjach.",
+  "followUps.calendarAccess": "Kalendarz odmówił dostępu. Zaloguj się do niego ponownie w Aplikacjach.",
+  "followUps.addMailbox": "Dodaj skrzynkę",
+  "followUps.addCalendar": "Dodaj kalendarz",
+  "followUps.makePrimary": "Ustaw jako głównego",
+  "followUps.primarySaved": "{agent} jest teraz głównym agentem.",
 } as const satisfies PartialTranslation<typeof source>;

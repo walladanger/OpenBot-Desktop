@@ -63,19 +63,27 @@ function ComposerToolbar(props: {
   usage: ContextUsageView | undefined;
   onStartNewChat?: (() => Promise<void>) | undefined;
   onCompact?: (() => Promise<void>) | undefined;
+  working?: boolean | undefined;
 }) {
   return (
     <div class="composer-toolbar">
-      <Button type="button" variant="ghost" class="composer-button" aria-label="Add">
-        <Plus aria-hidden="true" />
-      </Button>
+      <div class="composer-add-actions">
+        <Button type="button" variant="ghost" class="composer-button" aria-label="Add">
+          <Plus aria-hidden="true" />
+        </Button>
+      </div>
       <div class="composer-primary-actions">
         <Show when={props.usage}>
           {(usage) => (
             <ContextUsageMeter
               usage={usage()}
-              newChat={props.onStartNewChat ? { agent: STORY_AGENT, start: props.onStartNewChat } : undefined}
+              newChat={
+                props.onStartNewChat
+                  ? { agent: STORY_AGENT, start: props.onStartNewChat, working: props.working }
+                  : undefined
+              }
               compact={props.onCompact}
+              busy={props.working ? "working" : undefined}
             />
           )}
         </Show>
@@ -96,6 +104,7 @@ function Composer(props: {
   width?: string;
   onStartNewChat?: (() => Promise<void>) | undefined;
   onCompact?: (() => Promise<void>) | undefined;
+  working?: boolean | undefined;
 }) {
   const [draft, setDraft] = createSignal("");
   return (
@@ -114,7 +123,12 @@ function Composer(props: {
             onValueChange={setDraft}
           />
         </div>
-        <ComposerToolbar usage={props.usage} onStartNewChat={props.onStartNewChat} onCompact={props.onCompact} />
+        <ComposerToolbar
+          usage={props.usage}
+          onStartNewChat={props.onStartNewChat}
+          onCompact={props.onCompact}
+          working={props.working}
+        />
       </form>
     </div>
   );
@@ -134,14 +148,13 @@ const meta = {
   component: ContextUsageMeter,
   args: { usage: CODEX },
   parameters: { layout: "centered" },
+  render: (args) => <Composer usage={args.usage} />,
 } satisfies Meta<typeof ContextUsageMeter>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  render: (args) => <Composer usage={args.usage} />,
-};
+export const Playground: Story = {};
 
 export const RingStates: Story = {
   render: () => (
@@ -167,12 +180,10 @@ export const RingStates: Story = {
 
 export const ClaudeEstimate: Story = {
   args: { usage: CLAUDE },
-  render: (args) => <Composer usage={args.usage} />,
 };
 
 export const CodexTotal: Story = {
   args: { usage: { ...CODEX, usedTokens: 206_700 } },
-  render: (args) => <Composer usage={args.usage} />,
 };
 
 export const NewChat: Story = {
@@ -204,7 +215,8 @@ export const CompactNow: Story = {
         <Composer
           usage={args.usage}
           onStartNewChat={() => Promise.resolve()}
-          onCompact={() => Promise.reject(new Error("Wait for the active turn and queue to finish."))}
+          onCompact={() => Promise.resolve()}
+          working
         />
       </Row>
     </div>
@@ -213,7 +225,6 @@ export const CompactNow: Story = {
 
 export const NoSummary: Story = {
   args: { usage: ACP_NO_SUMMARY },
-  render: (args) => <Composer usage={args.usage} />,
 };
 
 const COMPACTING: ContextUsageView = { ...CODEX, usedTokens: 219_000, compacting: true };
@@ -227,13 +238,13 @@ export const CompactingNotice: Story = {
         <Row label="Running — the estimate climbs over the agent's last 20 s duration">
           <Composer
             usage={COMPACTING}
-            notice={<ComposerCompactionNotice startedAt={startedAt} expectedMs={20_000} />}
+            notice={<ComposerCompactionNotice startedAt={startedAt} status="running" expectedMs={20_000} />}
           />
         </Row>
         <Row label="Slower than twice the last run — it shows the elapsed time">
           <Composer
             usage={COMPACTING}
-            notice={<ComposerCompactionNotice startedAt={startedAt - 60_000} expectedMs={20_000} />}
+            notice={<ComposerCompactionNotice startedAt={startedAt - 60_000} status="running" expectedMs={20_000} />}
           />
         </Row>
         <Row label="Done — the provider reported the end">

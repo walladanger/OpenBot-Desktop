@@ -23,15 +23,20 @@ export const messages = {
   "followUps.waiting": "Antwoorden",
   "followUps.goal": "Volgende stappen",
   "followUps.idea": "Ideeën",
-  "followUps.commitmentDetail": "‘Je offerte moet om drie uur klaar zijn. Zal ik een concept maken?’",
-  "followUps.waitingDetail": "‘Heeft Maya het budget goedgekeurd?’",
+  "followUps.commitmentDetail":
+    "‘Je offerte moet om drie uur klaar zijn. Zal ik een concept maken?’ Zonder datum kan alleen de primaire agent je een bericht sturen.",
+  "followUps.waitingDetail":
+    "Bewaar openstaande antwoorden. Zonder datum krijg je alleen bericht van de primaire agent of bij een mislukte GitHub-controle.",
   "followUps.replyApproved": "{person} heeft ‘{subject}’ goedgekeurd.",
   "followUps.replyReceived": "{person} heeft gereageerd op ‘{subject}’.",
   "followUps.replyUnconfirmed": "Ik kon vóór de deadline geen reactie van {person} op ‘{subject}’ bevestigen.",
   "followUps.replyRequest": "Hallo {person}, is er al nieuws over ‘{subject}’?",
-  "followUps.goalDetail": "‘Wil je een checklist voor je lancering?’",
+  "followUps.goalDetail": "Bewaar volgende stappen. Zonder datum kan alleen de primaire agent je een bericht sturen.",
   "followUps.ideaDetail": "Bewaar suggesties voor later zonder meldingen.",
   "followUps.agentChats": "Chats met agenten",
+  "followUps.channels": "Kanalen",
+  "followUps.channelsDetail":
+    "Alleen jouw berichten in de aangevinkte kanalen zijn een bron. Kanalen zonder vinkje gebruikt OpenBot niet.",
   "followUps.checkNow": "Nu controleren",
   "followUps.sourceNotice":
     "Je modelaanbieder ziet delen van je berichten en je prioriteiten. Controles kunnen je abonnement of tegoed gebruiken. OpenBot verstuurt nooit concepten.",
@@ -85,7 +90,7 @@ export const messages = {
   "followUps.approvalUnconfirmed": "Ik kon niet op tijd bevestigen dat {person} ‘{subject}’ had goedgekeurd.",
   "followUps.next": "Volgende controle · {time}",
   "followUps.watchAgain": "Weer volgen",
-  "followUps.pending": "Wachten op controle · {total}",
+  "followUps.pending": "Berichten die je agent nog controleert · {total}",
   "followUps.provider": "Het model kon de controle niet afronden. OpenBot probeert het later opnieuw.",
   "followUps.capacity": "Wachten op een beschikbare agent.",
   "followUps.budget": "De dagelijkse limiet voor controles is bereikt. De controles worden morgen hervat.",
@@ -158,6 +163,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "De aanbieder meldt niet hoeveel tegoed er nog is. Stel de reserve in op 0% om controles toe te staan.",
   "followUps.modelPause": "Kies opnieuw de agent en het model om de controles te hervatten.",
+  "followUps.selectAgain": "Kies opnieuw",
   "followUps.reviewFailed": "Het model kon deze controle niet afronden.",
   "followUps.conflict": "Overlappende afspraken",
   "followUps.conflictTiming": "Je afspraak begint om {meeting}. Je komt om {arrival} aan.",
@@ -175,4 +181,37 @@ export const messages = {
   "followUps.alerts": "Meldingen over vervolgacties",
   "followUps.alertsTab": "Meldingen",
   "followUps.frequency": "Frequentie van suggesties",
+
+  "followUps.anyAgent": "Alle agenten",
+  "followUps.clearItems": "Opruimen",
+  "followUps.clearOld": "Oude negeren · {total}",
+  "followUps.clearAll": "Alles negeren · {total}",
+  "followUps.clearDone": "Alles afronden · {total}",
+  "followUps.clearHint":
+    "Oude actiepunten zijn meer dan een dag over de deadline of een week niet gewijzigd. Vastgemaakte en uitgestelde actiepunten gelden niet als oud.",
+  "followUps.cleared": "Van de lijst verwijderd · {total}",
+  "followUps.comingUp": "Binnenkort",
+  "followUps.attention": "Hoeveel meldingen",
+  "followUps.attentionOff": "Geen meldingen",
+  "followUps.attentionLow": "Dagoverzicht",
+  "followUps.attentionHigh": "Vroeg",
+  "followUps.attentionOffDetail": "Lopende zaken blijven in de lijst staan.",
+  "followUps.attentionLowDetail":
+    "Eén overzicht aan het begin van je meldingstijden. Een dringend actiepunt kan nog steeds apart komen. Een deadline zonder tijd geeft meestal geen melding.",
+  "followUps.attentionNormalDetail":
+    "Meldingen komen kort voor de deadline. Een deadline zonder tijd geeft meestal geen melding.",
+  "followUps.attentionHighDetail":
+    "Meldingen komen eerder, ook voor actiepunten met een deadline op een dag zonder tijd.",
+  "followUps.calendar": "Afspraken in je agenda controleren",
+  "followUps.calendars": "Agenda",
+  "followUps.calendarDetail":
+    "OpenBot leest de afspraken van de komende 2 dagen en wijzigt ze nooit. Het model ziet de titels, tijden en namen van de gasten.",
+  "followUps.calendarAgent": "Agent voor deze agenda",
+  "followUps.calendarConnect": "Koppel Google Calendar of Outlook Calendar in Apps om afspraken te controleren.",
+  "followUps.calendarIssue": "Kan de agenda niet controleren. Controleer de verbinding in Apps.",
+  "followUps.calendarAccess": "De agenda heeft de toegang geweigerd. Meld je opnieuw aan in Apps.",
+  "followUps.addMailbox": "Mailbox toevoegen",
+  "followUps.addCalendar": "Agenda toevoegen",
+  "followUps.makePrimary": "Primaire agent maken",
+  "followUps.primarySaved": "{agent} is nu de primaire agent.",
 } as const satisfies PartialTranslation<typeof source>;

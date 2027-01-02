@@ -3,13 +3,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COMPUTER_USE_MCP_SERVER_NAME } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import { z } from "zod";
 import type { LocalMcpSession } from "./local-mcp-bridge";
 import type { ClaudeMcpServer } from "./mcp-provider-shapes";
 import { isInheritedProfileValue } from "./mcp-redaction";
-import { type StdioMcpRelay, startStdioMcpRelay } from "./mcp-stdio-relay";
-import { OPENBOT_DYNAMIC_TOOLS } from "./openbot-tools";
-import { COMPUTER_USE_GUIDE_URI, PI_OPENBOT_TOOL_PREFIX, piMcpServerName } from "./pi-mcp-names";
-import { providerCall } from "./provider-client-effects";
+import { startStdioMcpRelay } from "./mcp-stdio-relay";
+import { startMcpToolFilterRelay } from "./mcp-tool-filter-relay";
+import {
+  COMPUTER_USE_GUIDE_URI,
+  PI_MCP_SERVER_VARIABLE,
+  PI_OPENBOT_TOOL_PREFIX,
+  piMcpServerName,
+} from "./pi-mcp-names";
+import {
+  type ProviderClientOperationError,
+  providerCall,
+  toProviderClientOperationError,
+} from "./provider-client-effects";
 
 export const PI_PREPARED_COMPACTION_COMMAND = "openbot-prepared-compaction";
 export const PI_STOP_RESTORE_WAIT_COMMAND = "openbot-stop-tool-restore";
@@ -68,13 +78,19 @@ const LOAD_NAMED_MCP_TOOLS = String.raw`
           const cut = tool.name.length === 64 && /_[0-9a-f]{8}$/u.test(ownName);
           const named = asked(words(cut ? ownName.slice(0, -9) : ownName).join("_"), cut);
           if (!named && !searched(server) && !asked("tool_search", false)) return [];
-          return [{ name: tool.name, named, rank: 3 * matches(ownName) + matches(tool.description), active: active.includes(tool.name) }];
+          return [{ name: tool.name, named, rest: false, rank: 3 * matches(ownName) + matches(tool.description), active: active.includes(tool.name) }];
         });
         const best = tools.filter(({ named, rank }) => named || rank > 0);
-        return best.length > 0 ? best : tools;
+        if (best.length === 0) return tools;
+        if (!searched(server)) return best;
+        const rest = tools.filter((tool) => !best.includes(tool));
+        return [...best, ...rest.map((tool) => ({ ...tool, rest: true, active: !tool.active }))];
       });
       return found
-        .sort((left, right) => right.named - left.named || right.rank - left.rank || left.active - right.active)
+        .sort(
+          (left, right) =>
+            right.named - left.named || left.rest - right.rest || right.rank - left.rank || left.active - right.active,
+        )
         .slice(0, ${PI_LOADED_MCP_TOOLS_LIMIT})
         .map(({ name }) => name);
     };
@@ -111,6 +127,88 @@ const LOAD_NAMED_MCP_TOOLS = String.raw`
     return { content: openBotTool === "tool_call" ? [note] : [...event.content, note] };
   });
 `;
+
+const SCHEMA_CHOICES_LIMIT = 1_000;
+const REPAIR_JSON_TEXT_ARGUMENTS = String.raw`
+  const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+  const refTarget = (ref, root) =>
+    String(ref).startsWith("#/")
+      ? ref.slice(2).split("/").reduce((node, key) => node?.[key.replace(/~1/g, "/").replace(/~0/g, "~")], root)
+      : undefined;
+  const combined = (left, right) =>
+    isRecord(left.properties) && isRecord(right.properties)
+      ? { ...left, ...right, properties: { ...left.properties, ...right.properties } }
+      : { ...left, ...right };
+  const choicesOf = (schema, root, known = new Map()) => {
+    if (schema === false) return [];
+    if (!isRecord(schema)) return [{}];
+    if (known.has(schema)) return known.get(schema);
+    known.set(schema, []);
+    const { $ref, allOf, anyOf, oneOf, ...own } = schema;
+    const read = (part) => choicesOf(part, root, known);
+    const groups = [
+      ...($ref === undefined ? [] : [read(refTarget($ref, root))]),
+      ...(Array.isArray(allOf) ? allOf.map(read) : []),
+      ...[anyOf, oneOf].filter(Array.isArray).map((union) => union.flatMap(read)),
+    ];
+    let choices = [own];
+    for (const group of groups) {
+      if (choices.length * group.length > ${SCHEMA_CHOICES_LIMIT}) {
+        choices = [{}];
+        break;
+      }
+      choices = choices.flatMap((left) => group.map((right) => combined(left, right)));
+    }
+    known.set(schema, choices);
+    return choices;
+  };
+  const typesOf = ({ type, properties }) => (type === undefined ? (isRecord(properties) ? ["object"] : []) : [type].flat());
+  const takesText = (choice, text) => {
+    if (Array.isArray(choice.enum)) return choice.enum.includes(text);
+    if (choice.const !== undefined) return choice.const === text;
+    const types = typesOf(choice);
+    return types.length === 0 || types.includes("string");
+  };
+  const withoutJsonText = (value, schema, root) => {
+    const choices = choicesOf(schema, root);
+    const ofType = (type) => choices.filter((choice) => typesOf(choice).includes(type));
+    if (typeof value === "string") {
+      if (!/^\s*[[{]/u.test(value) || choices.some((choice) => takesText(choice, value))) return value;
+      let parsed;
+      try {
+        parsed = JSON.parse(value);
+      } catch {
+        return value;
+      }
+      return ofType(Array.isArray(parsed) ? "array" : "object").length > 0 ? withoutJsonText(parsed, schema, root) : value;
+    }
+    if (Array.isArray(value)) {
+      const items = { anyOf: ofType("array").map((choice) => choice.items) };
+      return value.map((item) => withoutJsonText(item, items, root));
+    }
+    if (!isRecord(value)) return value;
+    const objects = ofType("object");
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => {
+        const property = { anyOf: objects.map((choice) => choice.properties?.[key] ?? choice.additionalProperties) };
+        return [key, withoutJsonText(item, property, root)];
+      }),
+    );
+  };
+  pi.on("message_end", ({ message }) => {
+    if (message.role !== "assistant" || ["length", "error", "aborted"].includes(message.stopReason)) return undefined;
+    let changed = false;
+    const content = message.content.map((part) => {
+      if (part.type !== "toolCall" || part.argumentsError || !part.name.startsWith("mcp__")) return part;
+      const schema = pi.getAllTools().find(({ name }) => name === part.name)?.parameters;
+      const args = withoutJsonText(part.arguments, schema, schema);
+      if (JSON.stringify(args) === JSON.stringify(part.arguments)) return part;
+      changed = true;
+      return { ...part, arguments: args };
+    });
+    return changed ? { message: { ...message, content } } : undefined;
+  });
+`;
 const PI_RESTORED_MCP_WAIT_MS = 10_000;
 const PI_RESTORED_MCP_POLL_MS = 100;
 
@@ -131,6 +229,7 @@ const EXTENSION = String.raw`export default function (pi) {
   delete process.env.OPENBOT_PI_MCP_SERVERS;
   for (const server of globalThis[slot]) pi.registerMcpServer(server.name, server.config);
   ${LOAD_NAMED_MCP_TOOLS}
+  ${REPAIR_JSON_TEXT_ARGUMENTS}
   let restoreChecked = false;
   let toolsLeftByStop = [];
   let stopRequested = false;
@@ -259,8 +358,6 @@ const EXTENSION = String.raw`export default function (pi) {
 }
 `;
 
-const PI_SEARCH_ONLY_OPENBOT_TOOLS = ["request_api_key", "suggest_marketplace_app", "show_setting"] as const;
-
 function piToolSearchNote(): string {
   return `This search loads only the tools of the servers in <mcp_servers>. It never finds OpenBot or browser tools: find them with ${PI_OPENBOT_TOOL_PREFIX}tool_search, and run them with ${PI_OPENBOT_TOOL_PREFIX}tool_call.`;
 }
@@ -283,6 +380,19 @@ export function piMcpServerKeys(servers: Readonly<Record<string, ClaudeMcpServer
   return new Map(Object.keys(servers).map((name) => [piMcpServerName("external", name), name]));
 }
 
+const piServerEntriesSchema = z.array(z.looseObject({ name: z.string() }));
+
+export function piEnvironmentWithoutServers(
+  environment: Record<string, string>,
+  servers: ReadonlySet<string>,
+): Record<string, string> {
+  const source = environment.OPENBOT_PI_MCP_SERVERS;
+  if (servers.size === 0 || source === undefined) return environment;
+  const names = new Set([...servers].map((name) => piMcpServerName("external", name)));
+  const kept = piServerEntriesSchema.parse(JSON.parse(source)).filter((entry) => !names.has(entry.name));
+  return { ...environment, OPENBOT_PI_MCP_SERVERS: JSON.stringify(kept) };
+}
+
 export function piMcpStartFailures(message: string, keys: ReadonlyMap<string, string>): PiMcpStartFailure[] {
   if (!message.startsWith(PI_MCP_ATTENTION)) return [];
   return message.split("\n").flatMap((line): PiMcpStartFailure[] => {
@@ -298,12 +408,14 @@ export interface PiMcpExtension {
   path: string;
   environment: Record<string, string>;
   secrets: string[];
-  close: () => Effect.Effect<void, import("./provider-client-effects").ProviderClientOperationError>;
+  close: () => Effect.Effect<void, ProviderClientOperationError>;
 }
 
 export interface PiStdioRelayOptions {
   environment: Record<string, string>;
   cwd: string;
+  confine?: boolean | undefined;
+  boundHttpServers?: ReadonlySet<string> | undefined;
 }
 
 export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function* (
@@ -329,27 +441,60 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
         return [key, `\${${variable}}`];
       }),
     );
-  const relays: StdioMcpRelay[] = [];
-  const closeRelays = Effect.suspend(() => Effect.forEach(relays, (started) => started.close(), { discard: true }));
+  const closers: Array<() => Effect.Effect<void, ProviderClientOperationError>> = [];
+  const closeRelays = Effect.suspend(() =>
+    Effect.forEach(closers.splice(0), (close) => close().pipe(Effect.ignore), {
+      concurrency: "unbounded",
+      discard: true,
+    }),
+  );
   const entries = yield* Effect.forEach(Object.entries(servers), ([name, server]) =>
     Effect.gen(function* () {
-      if (server.type === "http")
+      if (server.type === "http") {
+        if (!relay?.boundHttpServers?.has(name))
+          return {
+            name: piMcpServerName("external", name),
+            config: { ...server, headers: values(server.headers), exposure: "deferred", description: name },
+          };
+        const headers = Object.entries(server.headers).map(([header, value]) => ({ name: header, value }));
+        const started = yield* Effect.uninterruptible(
+          startMcpToolFilterRelay({ type: "http", name, url: server.url, headers }, undefined, {
+            ownsPageTool: true,
+          }).pipe(
+            toProviderClientOperationError,
+            Effect.tap((opened) => Effect.sync(() => closers.push(() => opened.close))),
+          ),
+        );
         return {
           name: piMcpServerName("external", name),
-          config: { ...server, headers: values(server.headers), exposure: "deferred", description: name },
+          config: {
+            type: "http",
+            url: started.server.url,
+            headers: values(Object.fromEntries(started.server.headers.map((header) => [header.name, header.value]))),
+            exposure: "deferred",
+            description: name,
+          },
         };
-      if (!relay)
+      }
+      if (!relay || (name === COMPUTER_USE_MCP_SERVER_NAME && relay.confine === false))
         return {
           name: piMcpServerName("external", name),
-          config: { ...server, env: values(server.env), exposure: "deferred", description: name },
+          config: {
+            ...server,
+            env: { ...values(server.env), [PI_MCP_SERVER_VARIABLE]: "1" },
+            exposure: "deferred",
+            description: name,
+          },
         };
-      const started = yield* startStdioMcpRelay({
-        command: server.command,
-        args: server.args,
-        env: { ...relay.environment, ...server.env },
-        cwd: server.cwd ?? relay.cwd,
-      });
-      relays.push(started);
+      const started = yield* Effect.uninterruptible(
+        startStdioMcpRelay({
+          command: server.command,
+          args: server.args,
+          env: { ...relay.environment, ...server.env },
+          cwd: server.cwd ?? relay.cwd,
+          advertisePageTool: name === COMPUTER_USE_MCP_SERVER_NAME ? undefined : true,
+        }).pipe(Effect.tap((opened) => Effect.sync(() => closers.push(() => opened.close())))),
+      );
       return {
         name: piMcpServerName("external", name),
         config: {
@@ -368,9 +513,6 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
       url: server.url,
       headers: values(Object.fromEntries(server.headers.map(({ name, value }) => [name, value]))),
       exposure: "direct",
-      ...(server.name === OPENBOT_DYNAMIC_TOOLS.name
-        ? { toolExposure: Object.fromEntries(PI_SEARCH_ONLY_OPENBOT_TOOLS.map((tool) => [tool, "hidden"])) }
-        : {}),
     },
   }));
   environment.OPENBOT_PI_MCP_SERVERS = JSON.stringify([...entries, ...bridge]);

@@ -21,7 +21,7 @@ import {
 } from "@openbot/ui";
 import { createSignal, Show } from "solid-js";
 import { useText } from "../../text";
-import { restartReasonKey } from "../updates/restart-reasons";
+import { restartReasonKeys } from "../updates/restart-reasons";
 import type { GeneralSettingsValue } from "./app-settings";
 import type { SettingsUpdatesStore } from "./stores/updates-store";
 
@@ -36,7 +36,7 @@ export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
   const { t, format, errorMessage } = useText();
   const managed = () => props.store.presentation().managed;
   const idleRestartWaitingFor = (reasons: readonly string[]) =>
-    t("update.idleRestart.waitingFor", { reasons: format.list(reasons.map((reason) => t(restartReasonKey(reason)))) });
+    t("update.idleRestart.waitingFor", { reasons: format.list(restartReasonKeys(reasons).map((key) => t(key))) });
 
   return (
     <SettingsSection title={t("settings.updates.title")}>
@@ -53,8 +53,15 @@ export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
                   : t("update.scheduled.title", { name: restart().requestedBy ?? "" })}
               </AlertTitle>
               <AlertDescription>
-                {restart().mode === "now" ? t("update.scheduled.now") : t("update.scheduled.whenIdle")}
+                {restart().mode === "now"
+                  ? t("update.scheduled.now")
+                  : restart().requestedBy === null
+                    ? t("update.scheduled.whenAway")
+                    : t("update.scheduled.whenIdle")}
               </AlertDescription>
+              <Show when={restart().waitingFor.length > 0}>
+                <AlertDescription>{idleRestartWaitingFor(restart().waitingFor)}</AlertDescription>
+              </Show>
             </AlertContent>
             <AlertActions>
               <Button
@@ -74,7 +81,11 @@ export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
         {(restart) => {
           const [confirmingRestartNow, setConfirmingRestartNow] = createSignal(false);
           return (
-            <Alert tone={restart().error === undefined ? "neutral" : "danger"} role="status">
+            <Alert
+              data-settings-row="settings.updates.idleRestart.title"
+              tone={restart().error === undefined ? "neutral" : "danger"}
+              role="status"
+            >
               <AlertIcon>
                 <Clock3 />
               </AlertIcon>

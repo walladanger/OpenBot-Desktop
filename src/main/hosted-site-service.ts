@@ -2,13 +2,14 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readdir, readFile, realpath } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
-import { DASHBOARD_ARTIFACT_DESCRIPTION } from "@openbot/contracts/artifact-links";
+import { DASHBOARD_ARTIFACT_DESCRIPTION, SHARED_GAME_DESCRIPTION } from "@openbot/contracts/artifact-links";
 import {
   checkHostedSitePath,
   HOSTED_SITE_ACCOUNT_LIMIT,
   HOSTED_SITE_HOST_ID_HEADER,
   HOSTED_SITE_HOST_TOKEN_HEADER,
   HOSTED_SITE_MIME_TYPES,
+  HOSTED_SITE_OPEN_END_HEADER,
   HOSTED_SITE_RELEASE_ON_FAILURE_HEADER,
   HOSTED_SITE_UNLINKED_LIMIT,
   HOSTED_SITE_UPLOAD_LIMITS,
@@ -16,11 +17,14 @@ import {
   type HostedSitePathProblem,
   parseHostedSiteLimitReason,
   parseHostedSiteList,
+  parseHostedSiteSlotPurchaseResult,
   parseHostedSiteSummary,
 } from "@openbot/contracts/hosted-sites";
 import type {
+  BuyHostedSiteSlotsInput,
   HostedSiteFramework,
   HostedSiteList,
+  HostedSiteSlotPurchaseResult,
   HostedSiteSummary,
   PublishHostedSiteInput,
   ReplaceHostedSiteInput,
@@ -92,7 +96,18 @@ export interface HostedSiteOwnServer {
   warn(message: string, cause: unknown): void;
 }
 
+export interface HostedSiteDesktopAccount {
+  signedIn(): boolean;
+}
+
 const UNLINKED_SCOPE = "?scope=unlinked";
+const OWNED_SITE_DESCRIPTIONS = new Set([DASHBOARD_ARTIFACT_DESCRIPTION, SHARED_GAME_DESCRIPTION]);
+export const HOSTED_SITE_FILE_TIMEOUT_MS = 80_000;
+export const HOSTED_SITE_ACTIVATE_TIMEOUT_MS = 30_000;
+
+class HostedSiteLimitReached extends Error {
+  readonly code = "site_limit";
+}
 
 export class HostedSiteDesktopService {
   readonly #pendingUploads = new Map<string, PendingUpload>();
@@ -103,9 +118,11 @@ export class HostedSiteDesktopService {
     private readonly onSiteDetached: (siteId: string) => Effect.Effect<void, { readonly cause: unknown }> = () =>
       Effect.void,
     private readonly ownServer: HostedSiteOwnServer | null = null,
+    private readonly desktopAccount: HostedSiteDesktopAccount | null = null,
   ) {}
 
   list(): Effect.Effect<HostedSiteList, HostedSiteFailure> {
+    if (this.desktopAccount) return this.listServerSites();
     return Effect.gen({ self: this }, function* () {
       yield* this.restoreOwnCredential();
       const credential = this.serverCredential();
@@ -157,20 +174,81 @@ export class HostedSiteDesktopService {
     allowedRoots?: readonly string[],
   ): Effect.Effect<HostedSiteSummary, HostedSiteFailure> {
     const upload = this.upload(input, input.siteId, allowedRoots);
-    if (input.description === DASHBOARD_ARTIFACT_DESCRIPTION) return upload;
+    if (OWNED_SITE_DESCRIPTIONS.has(input.description)) return upload;
     return upload.pipe(Effect.tap(() => this.onSiteDetached(input.siteId).pipe(toHostedSiteFailure)));
   }
 
   delete(siteId: string): Effect.Effect<void, HostedSiteFailure> {
     return Effect.gen({ self: this }, function* () {
       const key = operationKey("delete");
-      const credential = this.serverCredential();
+      const credential = yield* siteSync(() => this.requestCredential());
       if (credential) {
         const result = yield* Effect.result(this.deleteSite(siteId, key, serverHeaders(credential)));
         if (Result.isSuccess(result)) return;
-        if (authErrorCode(result.failure.cause) !== "site_other_server") return yield* result.failure;
+        if (this.desktopAccount || authErrorCode(result.failure.cause) !== "site_other_server")
+          return yield* result.failure;
       }
       yield* this.deleteSite(siteId, key, {}, UNLINKED_SCOPE);
+    });
+  }
+
+  setLiveCreditCap(siteId: string, liveCreditCap: number): Effect.Effect<HostedSiteSummary, HostedSiteFailure> {
+    return Effect.gen({ self: this }, function* () {
+      const body = JSON.stringify({ liveCreditCap });
+      const credential = yield* siteSync(() => this.requestCredential());
+      if (credential) {
+        const result = yield* Effect.result(
+          this.auth
+            .requestAuthorized(
+              `/v1/sites/${encodeURIComponent(siteId)}/live-budget`,
+              { method: "PATCH", headers: { "Content-Type": "application/json", ...serverHeaders(credential) }, body },
+              decodeSiteSummary,
+            )
+            .pipe(toHostedSiteFailure),
+        );
+        if (Result.isSuccess(result)) return result.success;
+        if (this.desktopAccount || authErrorCode(result.failure.cause) !== "site_other_server")
+          return yield* result.failure;
+      }
+      return yield* this.auth
+        .requestAuthorized(
+          `/v1/sites/${encodeURIComponent(siteId)}/live-budget${UNLINKED_SCOPE}`,
+          { method: "PATCH", headers: { "Content-Type": "application/json" }, body },
+          decodeSiteSummary,
+        )
+        .pipe(toHostedSiteFailure);
+    });
+  }
+
+  buySiteSlots({
+    slots,
+    requestId,
+  }: BuyHostedSiteSlotsInput): Effect.Effect<HostedSiteSlotPurchaseResult, HostedSiteFailure> {
+    return Effect.gen({ self: this }, function* () {
+      const credential = yield* siteSync(() => this.requestCredential());
+      return yield* this.auth
+        .requestAuthorized(
+          "/v1/sites/slots",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(credential ? serverHeaders(credential) : {}) },
+            body: JSON.stringify({ slots, requestId }),
+          },
+          decodeBuySiteSlots,
+        )
+        .pipe(toHostedSiteFailure);
+    });
+  }
+
+  setServerLiveCreditCap(siteId: string, liveCreditCap: number): Effect.Effect<HostedSiteSummary, HostedSiteFailure> {
+    return this.requireServerSite(siteId).pipe(Effect.andThen(this.setLiveCreditCap(siteId, liveCreditCap)));
+  }
+
+  private requireServerSite(siteId: string): Effect.Effect<void, HostedSiteFailure> {
+    return Effect.gen({ self: this }, function* () {
+      const { sites } = yield* this.listServerSites();
+      if (!sites.some((site) => site.id === siteId))
+        return yield* new HostedSiteFailure({ cause: new Error(sourceText("error.team.hostedSiteNotFound")) });
     });
   }
 
@@ -188,9 +266,7 @@ export class HostedSiteDesktopService {
 
   deleteServerSite(siteId: string): Effect.Effect<void, HostedSiteFailure> {
     return Effect.gen({ self: this }, function* () {
-      const { sites } = yield* this.listServerSites();
-      if (!sites.some((site) => site.id === siteId))
-        return yield* new HostedSiteFailure({ cause: new Error(sourceText("error.team.hostedSiteNotFound")) });
+      yield* this.requireServerSite(siteId);
       const credential = yield* siteSync(() => this.requireServerCredential());
       return yield* this.deleteSite(siteId, operationKey("delete"), serverHeaders(credential));
     });
@@ -201,19 +277,25 @@ export class HostedSiteDesktopService {
     siteId: string | null,
   ): Effect.Effect<UploadSession, HostedSiteFailure> {
     return Effect.gen({ self: this }, function* () {
-      const credential = this.serverCredential();
+      const credential = yield* siteSync(() => this.requestCredential());
       if (!credential) return yield* create({});
       const result = yield* Effect.result(create(serverHeaders(credential)));
       if (Result.isSuccess(result)) return result.success;
-      if (siteId === null || authErrorCode(result.failure.cause) !== "site_other_server") return yield* result.failure;
+      if (this.desktopAccount || siteId === null || authErrorCode(result.failure.cause) !== "site_other_server")
+        return yield* result.failure;
       return yield* create({}, UNLINKED_SCOPE);
     });
   }
 
+  private requestCredential(): HostedSiteServerCredential | null {
+    return this.desktopAccount ? this.requireServerCredential() : this.serverCredential();
+  }
+
   private requireServerCredential(): HostedSiteServerCredential {
     const credential = this.serverCredential();
-    if (!credential) throw new Error(sourceText("error.team.hostedSitesUnregistered"));
-    return credential;
+    if (credential) return credential;
+    const signedOut = this.desktopAccount !== null && !this.desktopAccount.signedIn();
+    throw new Error(sourceText(signedOut ? "error.auth.signInFirst" : "error.team.hostedSitesUnregistered"));
   }
 
   private deleteSite(
@@ -362,7 +444,7 @@ export class HostedSiteDesktopService {
               body: arrayBuffer(file.bytes),
             },
             decodeUploadResult,
-            30_000,
+            HOSTED_SITE_FILE_TIMEOUT_MS,
           ),
         );
         pending.uploadedPaths.add(file.path);
@@ -370,9 +452,16 @@ export class HostedSiteDesktopService {
       return yield* retryTransport(() =>
         this.auth.requestAuthorized(
           `/v1/sites/uploads/${encodeURIComponent(session.uploadId)}/activate`,
-          { method: "POST", headers: { "Idempotency-Key": pending.activationKey, ...releaseHeaders } },
+          {
+            method: "POST",
+            headers: {
+              "Idempotency-Key": pending.activationKey,
+              [HOSTED_SITE_OPEN_END_HEADER]: "1",
+              ...releaseHeaders,
+            },
+          },
           decodeSite,
-          30_000,
+          HOSTED_SITE_ACTIVATE_TIMEOUT_MS,
         ),
       );
     });
@@ -386,7 +475,7 @@ export class HostedSiteDesktopService {
     if (authErrorCode(failure.cause) !== "site_limit") return Effect.fail(failure);
     const credential = serverScoped ? this.serverCredential() : null;
     const unlinkedFailure = new HostedSiteFailure({
-      cause: new Error(sourceText("error.site.unlinkedLimit", { count: HOSTED_SITE_UNLINKED_LIMIT })),
+      cause: new HostedSiteLimitReached(sourceText("error.site.unlinkedLimit", { count: HOSTED_SITE_UNLINKED_LIMIT })),
     });
     return this.siteSlots(serverScoped).pipe(
       Effect.matchEffect({
@@ -406,7 +495,7 @@ export class HostedSiteDesktopService {
           const minutes = reservation ? uploadMinutesLeft(reservation) : 0;
           const text =
             minutes > 0 ? sourceText("error.site.hiddenUploadLimit", { minutes, reason: limitText }) : limitText;
-          return Effect.fail(new HostedSiteFailure({ cause: new Error(text) }));
+          return Effect.fail(new HostedSiteFailure({ cause: new HostedSiteLimitReached(text) }));
         },
       }),
     );
@@ -615,12 +704,11 @@ function decodeSiteSlots(value: unknown): SiteSlots {
 
 function siteLimitText(slots: SiteSlots, server: boolean): string {
   if (slots.reason === "account") return sourceText("error.site.accountLimit", { count: HOSTED_SITE_ACCOUNT_LIMIT });
-  if (slots.reason === "shared") return sourceText("error.site.sharedLimit");
+  if (slots.reason === "shared") return sourceText("error.site.sharedLimitLicensed");
   return sourceText(server ? "error.site.serverLimit" : "error.site.unlinkedLimit", { count: slots.limit });
 }
 
-function serverHeaders(credential: HostedSiteServerCredential | null): Record<string, string> {
-  if (!credential) return {};
+function serverHeaders(credential: HostedSiteServerCredential): Record<string, string> {
   return { [HOSTED_SITE_HOST_ID_HEADER]: credential.hostId, [HOSTED_SITE_HOST_TOKEN_HEADER]: credential.machineToken };
 }
 
@@ -690,6 +778,18 @@ function uploadUnconfirmedFailure(pending: PendingUpload, failure: HostedSiteFai
   });
 }
 
+function decodeSiteSummary(value: unknown): HostedSiteSummary {
+  const site = parseHostedSiteSummary(value);
+  if (!site) throw new Error("The hosted site response is invalid.");
+  return site;
+}
+
+function decodeBuySiteSlots(value: unknown): HostedSiteSlotPurchaseResult {
+  const result = parseHostedSiteSlotPurchaseResult(value);
+  if (!result) throw new Error("The site slot purchase response is invalid.");
+  return result;
+}
+
 function authErrorCode(error: unknown): string | null {
   return error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : null;
 }
@@ -701,7 +801,7 @@ function retryTransport<A>(
   return operation.pipe(Effect.catch((error) => (isTransportFailure(error.cause) ? operation : Effect.fail(error))));
 }
 
-function isTransportFailure(error: unknown): boolean {
+export function isTransportFailure(error: unknown): error is Error {
   return (
     error instanceof TypeError ||
     (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError"))

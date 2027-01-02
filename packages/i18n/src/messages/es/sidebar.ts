@@ -30,6 +30,7 @@ export const messages = {
   "sidebar.tabs.label": "Pestañas de chats",
   "sidebar.tabs.all": "Todos",
   "sidebar.tabs.edit": "Editar pestañas",
+  "sidebar.tabs.show": "Mostrar pestañas",
   "sidebar.order.title": "Ordenar chats",
   "sidebar.order.manual": "Manual",
   "sidebar.order.recent": "Actividad reciente",
@@ -47,6 +48,7 @@ export const messages = {
   "sidebar.topbar.forward": "Adelante",
   "sidebar.topbar.forwardTo": "Ir a {name}",
   "sidebar.empty.noAgents": "Aún no hay agentes",
+  "sidebar.empty.notConnected": "Sin conexión",
   "sidebar.empty.firstAgent": "Crea tu primer agente",
   "sidebar.section.layoutUnsupported": "Este servidor no admite cambios en la distribución de la barra lateral.",
   "sidebar.section.actions": "Acciones de la carpeta",
@@ -139,6 +141,11 @@ export const messages = {
   "sidebar.waiting.label": {
     one: "Te necesita, {count} chat",
     other: "Te necesitan, {count} chats",
+  },
+  "sidebar.openRequests.title": "Solicitudes abiertas",
+  "sidebar.openRequests.label": {
+    one: "Te necesita, {count} solicitud abierta",
+    other: "Te necesitan, {count} solicitudes abiertas",
   },
   "sidebar.unread.title": "No leídos",
   "sidebar.unread.label": { one: "No leídos, {count} chat", other: "No leídos, {count} chats" },

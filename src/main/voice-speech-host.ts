@@ -1,12 +1,13 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { PokkaFailure, synthesizeWithPokka } from "./pokka-native";
 import type { VoiceSpeechFailure, VoiceSpeechRequest, VoiceSpeechResponse } from "./voice-speech-protocol";
 
 const DENOISING_STEPS = 8;
 const FAST_DENOISING_STEPS = 5;
 const VOICE_LEAD_SECONDS = 0.04;
-const SELECTION_LEAD_SECONDS = 0.08;
-const SELECTION_TAIL_SECONDS = 0.16;
+const PART_LEAD_SECONDS = 0.08;
+const PART_TAIL_SECONDS = 0.16;
 const VOICE_ONSET_PEAK = 0.005;
 const VIETNAMESE_MODEL_SPEED = 1.4;
 const MAXIMUM_THREADS = 64;
@@ -14,6 +15,7 @@ const SESSION_CONFIG_PATTERN = /^(?:[a-z0-9-]+\.cfg)?$/u;
 const REPLY_GAIN_LIMIT = 10 ** (7 / 20);
 const REPLY_PEAK_LIMIT = 10 ** (-1 / 20);
 const NEAR_SILENT_PEAK = 0.01;
+const WARM_TEXT = "Hello, how are you doing today?";
 
 interface TtsConfig {
   model: {
@@ -51,6 +53,7 @@ interface LoadedTts {
   key: string;
   addon: SherpaOnnxAddon;
   tts: unknown;
+  warm: boolean;
 }
 
 class HostFailure extends Error {
@@ -123,7 +126,7 @@ function ttsConfig(request: VoiceSpeechRequest): TtsConfig {
 async function createTts(request: VoiceSpeechRequest, key: string): Promise<LoadedTts> {
   const addon = loadAddon(request.addonPath);
   try {
-    return { key, addon, tts: await addon.createOfflineTtsAsync(ttsConfig(request)) };
+    return { key, addon, tts: await addon.createOfflineTtsAsync(ttsConfig(request)), warm: false };
   } catch {
     throw new HostFailure("model-load-failed");
   }
@@ -150,28 +153,21 @@ function replyGain(samples: Float32Array): number {
   return Math.max(1, Math.min(REPLY_GAIN_LIMIT, REPLY_PEAK_LIMIT / peak));
 }
 
-function voiceStart(samples: Float32Array, sampleRate: number, gain: number): number {
-  const onset = samples.subarray(0, sampleRate / 2).findIndex((sample) => Math.abs(sample * gain) >= VOICE_ONSET_PEAK);
-  return Math.max(0, onset - Math.round(sampleRate * VOICE_LEAD_SECONDS));
-}
-
-function trimSilence(samples: Float32Array, sampleRate: number, gain: number): Float32Array {
+function trimSilence(samples: Float32Array, sampleRate: number, gain: number, leadSeconds: number): Float32Array {
   const audible = (sample: number) => Math.abs(sample * gain) >= VOICE_ONSET_PEAK;
   const first = samples.subarray(0, sampleRate).findIndex(audible);
   const tail = samples.subarray(-sampleRate);
   const last = tail.findLastIndex(audible);
-  const start = first < 0 ? 0 : Math.max(0, first - Math.round(sampleRate * SELECTION_LEAD_SECONDS));
+  const start = first < 0 ? 0 : Math.max(0, first - Math.round(sampleRate * leadSeconds));
   const end =
-    last < 0
-      ? samples.length
-      : samples.length - tail.length + last + 1 + Math.round(sampleRate * SELECTION_TAIL_SECONDS);
+    last < 0 ? samples.length : samples.length - tail.length + last + 1 + Math.round(sampleRate * PART_TAIL_SECONDS);
   return samples.subarray(start, end);
 }
 
 function toPcm(samples: Float32Array, sampleRate: number, request: VoiceSpeechRequest): Uint8Array {
   const gain = replyGain(samples);
-  const start = request.startOfVoiceReply ? voiceStart(samples, sampleRate, gain) : 0;
-  const audio = request.selectionSpeed === undefined ? samples.subarray(start) : trimSilence(samples, sampleRate, gain);
+  const lead = request.startOfVoiceReply ? VOICE_LEAD_SECONDS : PART_LEAD_SECONDS;
+  const audio = trimSilence(samples, sampleRate, gain, lead);
   const pcm = new Int16Array(audio.length);
   for (let index = 0; index < pcm.length; index += 1) {
     const sample = Math.max(-1, Math.min(1, (audio[index] ?? 0) * gain));
@@ -184,9 +180,47 @@ function modelSpeed(language: string) {
   return language === "vi" ? VIETNAMESE_MODEL_SPEED : 1;
 }
 
+async function warm(loaded: LoadedTts): Promise<void> {
+  try {
+    await loaded.addon.offlineTtsGenerateAsyncWithConfig(loaded.tts, {
+      text: WARM_TEXT,
+      generationConfig: { sid: 0, speed: 1, numSteps: FAST_DENOISING_STEPS, extra: { lang: "en" } },
+      enableExternalBuffer: false,
+    });
+    loaded.warm = true;
+  } catch {
+    throw new HostFailure("inference-failed");
+  }
+}
+
 async function speak(request: VoiceSpeechRequest): Promise<{ pcm: Uint8Array; sampleRate: number }> {
-  const { addon, tts } = await ttsFor(request);
-  if (request.loadOnly) return { pcm: new Uint8Array(0), sampleRate: 0 };
+  if (request.engine === "pokka") {
+    try {
+      const audio = synthesizeWithPokka({
+        libraryPath: request.addonPath,
+        modelDirectory: request.modelDirectory,
+        text: request.text,
+        language: request.language,
+        voiceId: request.voiceId ?? request.language,
+        variety: request.variety,
+        loadOnly: request.loadOnly,
+      });
+      if (request.loadOnly) return { pcm: new Uint8Array(0), sampleRate: 0 };
+      return {
+        pcm: toPcm(audio.samples, audio.sampleRate, request),
+        sampleRate: audio.sampleRate,
+      };
+    } catch (error) {
+      if (error instanceof PokkaFailure) throw new HostFailure(error.category);
+      throw new HostFailure("inference-failed");
+    }
+  }
+  const loaded = await ttsFor(request);
+  const { addon, tts } = loaded;
+  if (request.loadOnly) {
+    if (!loaded.warm) await warm(loaded);
+    return { pcm: new Uint8Array(0), sampleRate: 0 };
+  }
   const fast = request.startOfVoiceReply || request.selectionSpeed === 2;
   try {
     const audio = await addon.offlineTtsGenerateAsyncWithConfig(tts, {
@@ -199,6 +233,7 @@ async function speak(request: VoiceSpeechRequest): Promise<{ pcm: Uint8Array; sa
       },
       enableExternalBuffer: false,
     });
+    loaded.warm = true;
     return {
       pcm: toPcm(audio.samples, audio.sampleRate, request),
       sampleRate: audio.sampleRate,
@@ -214,6 +249,8 @@ function isRequest(value: unknown): value is VoiceSpeechRequest {
     value !== null &&
     "id" in value &&
     typeof value.id === "number" &&
+    "engine" in value &&
+    (value.engine === "supertonic" || value.engine === "pokka") &&
     "addonPath" in value &&
     typeof value.addonPath === "string" &&
     "modelDirectory" in value &&
@@ -224,6 +261,8 @@ function isRequest(value: unknown): value is VoiceSpeechRequest {
     typeof value.language === "string" &&
     "speakerId" in value &&
     typeof value.speakerId === "number" &&
+    (!("voiceId" in value) || typeof value.voiceId === "string") &&
+    (!("variety" in value) || typeof value.variety === "string") &&
     "loadOnly" in value &&
     typeof value.loadOnly === "boolean" &&
     (!("startOfVoiceReply" in value) || typeof value.startOfVoiceReply === "boolean") &&

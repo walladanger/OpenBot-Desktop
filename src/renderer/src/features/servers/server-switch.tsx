@@ -20,9 +20,12 @@ const ServerSwitch = createSimpleContext({
       accountId: string | null;
       agentId: string;
       messageId: string;
+      channelId?: string | undefined;
     } | null>(null);
     const [pendingIslandAction, setPendingIslandAction] = createSignal<ServerScopedIslandAction | null>(null);
     const [previousServerId, setPreviousServerId] = createSignal<string | null>(null);
+    const [workspaceOpened, setWorkspaceOpened] = createSignal(false);
+    const [workspaceReady, setWorkspaceReady] = createSignal(false);
     const serverOpenTiming = createServerOpenTiming();
     return {
       browserVisibilitySuspended,
@@ -39,6 +42,10 @@ const ServerSwitch = createSimpleContext({
       setPendingIslandAction,
       previousServerId,
       setPreviousServerId,
+      workspaceOpened,
+      setWorkspaceOpened,
+      workspaceReady,
+      setWorkspaceReady,
       serverOpenTiming,
     };
   },

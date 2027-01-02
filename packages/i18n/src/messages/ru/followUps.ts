@@ -24,15 +24,20 @@ export const messages = {
   "followUps.waiting": "Ответы",
   "followUps.goal": "Следующие шаги",
   "followUps.idea": "Идеи",
-  "followUps.commitmentDetail": "«Смету нужно отправить до 15:00. Подготовить черновик?»",
-  "followUps.waitingDetail": "«Майя утвердила бюджет?»",
+  "followUps.commitmentDetail":
+    "«Смету нужно отправить до 15:00. Подготовить черновик?» Без даты написать вам может только основной агент.",
+  "followUps.waitingDetail":
+    "Сохранять незакрытые ответы. Без даты вас оповестит только основной агент или неудачная проверка GitHub.",
   "followUps.replyApproved": "Получено одобрение от {person} по теме «{subject}».",
   "followUps.replyReceived": "Получен ответ от {person} по теме «{subject}».",
   "followUps.replyUnconfirmed": "Не удалось подтвердить ответ от {person} по теме «{subject}» до истечения срока.",
   "followUps.replyRequest": "Здравствуйте, {person}! Есть новости по теме «{subject}»?",
-  "followUps.goalDetail": "«Составить список задач для запуска?»",
+  "followUps.goalDetail": "Сохранять следующие шаги. Без даты написать вам может только основной агент.",
   "followUps.ideaDetail": "Сохранять предложения на потом без уведомлений.",
   "followUps.agentChats": "Чаты с агентами",
+  "followUps.channels": "Каналы",
+  "followUps.channelsDetail":
+    "Источник — только ваши сообщения в отмеченных каналах. Если снять отметку с канала, OpenBot не будет его использовать.",
   "followUps.checkNow": "Проверить",
   "followUps.sourceNotice":
     "Провайдер модели видит фрагменты ваших сообщений и ваши приоритеты. Проверки могут расходовать лимит тарифа или кредиты. OpenBot никогда не отправляет черновики.",
@@ -87,7 +92,7 @@ export const messages = {
     "До истечения срока не удалось подтвердить одобрение от {person} по теме «{subject}».",
   "followUps.next": "Следующая проверка · {time}",
   "followUps.watchAgain": "Снова отслеживать",
-  "followUps.pending": "Ожидают проверки · {total}",
+  "followUps.pending": "Сообщения, которые проверит агент · {total}",
   "followUps.provider": "Модель не смогла завершить проверку. OpenBot повторит попытку позже.",
   "followUps.capacity": "Ожидание свободного агента.",
   "followUps.budget": "Достигнут дневной лимит проверок. Проверки возобновятся завтра.",
@@ -160,6 +165,7 @@ export const messages = {
   "followUps.reservePause": "Проверки приостановлены для сохранения резерва тарифа.",
   "followUps.reserveUnknown": "Провайдер не сообщает остаток лимита. Установите резерв 0 %, чтобы разрешить проверки.",
   "followUps.modelPause": "Чтобы возобновить проверки, снова выберите агента и модель.",
+  "followUps.selectAgain": "Выберите снова",
   "followUps.reviewFailed": "Модель не смогла завершить проверку.",
   "followUps.conflict": "Пересечение в расписании",
   "followUps.conflictTiming": "Встреча начинается в {meeting}. Вы прибудете в {arrival}.",
@@ -178,4 +184,38 @@ export const messages = {
   "followUps.alerts": "Оповещения о делах",
   "followUps.alertsTab": "Оповещения",
   "followUps.frequency": "Частота предложений",
+
+  "followUps.anyAgent": "Все агенты",
+  "followUps.clearItems": "Очистить",
+  "followUps.clearOld": "Отклонить старые · {total}",
+  "followUps.clearAll": "Отклонить все · {total}",
+  "followUps.clearDone": "Завершить все · {total}",
+  "followUps.clearHint":
+    "Старые дела — те, у которых срок истёк больше дня назад или которые не менялись неделю. Закреплённые и отложенные дела старыми не считаются.",
+  "followUps.cleared": "Убрано из списка · {total}",
+  "followUps.comingUp": "Предстоящие",
+  "followUps.attention": "Уровень оповещений",
+  "followUps.attentionOff": "Без оповещений",
+  "followUps.attentionLow": "Сводка за день",
+  "followUps.attentionHigh": "Заранее",
+  "followUps.attentionOffDetail": "Дела остаются в списке.",
+  "followUps.attentionLowDetail":
+    "Одна сводка в начале времени оповещений. Срочное дело всё равно может прийти отдельно. О сроке без времени оповещение обычно не приходит.",
+  "followUps.attentionNormalDetail":
+    "Оповещения приходят незадолго до срока. О сроке без времени оповещение обычно не приходит.",
+  "followUps.attentionHighDetail":
+    "Оповещения приходят раньше, в том числе о делах со сроком на день без точного времени.",
+  "followUps.calendar": "Проверять встречи в календаре",
+  "followUps.calendars": "Календарь",
+  "followUps.calendarDetail":
+    "OpenBot читает встречи на ближайшие 2 дня и никогда их не меняет. Модель видит их названия, время и имена гостей.",
+  "followUps.calendarAgent": "Агент для этого календаря",
+  "followUps.calendarConnect":
+    "Чтобы проверять встречи, подключите Google Calendar или Outlook Calendar в разделе «Приложения».",
+  "followUps.calendarIssue": "Не удалось проверить календарь. Проверьте подключение в разделе «Приложения».",
+  "followUps.calendarAccess": "Календарь отказал в доступе. Войдите в него снова в разделе «Приложения».",
+  "followUps.addMailbox": "Добавить ящик",
+  "followUps.addCalendar": "Добавить календарь",
+  "followUps.makePrimary": "Сделать основным",
+  "followUps.primarySaved": "{agent} теперь основной агент.",
 } as const satisfies PartialTranslation<typeof source>;

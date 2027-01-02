@@ -9,6 +9,7 @@ import type {
 import { decodeRecord } from "@openbot/contracts/ipc-decoding";
 import { isString } from "@openbot/contracts/runtime-values";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
+import type { AgentTaskConversationChangeEvent } from "@openbot/contracts/team-protocol/agent-task-conversation-changes-v1";
 import { addAttachmentDimensions } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
 import type { ClientComputerEvent } from "@openbot/contracts/team-protocol/client-computer-v1";
 import {
@@ -19,9 +20,20 @@ import {
 import type { GeminiLiveVoiceEvent } from "@openbot/contracts/team-protocol/gemini-live-voice-v1";
 import type { HostAppearanceEvent } from "@openbot/contracts/team-protocol/host-appearance-v1";
 import type { HostRestartEvent } from "@openbot/contracts/team-protocol/host-update-v1";
+import type { LayeredVoiceWireEvent } from "@openbot/contracts/team-protocol/layered-voice-v1";
 import type { LiveVoiceEvent } from "@openbot/contracts/team-protocol/live-voice-v1";
 import type { MachineAlertEvent } from "@openbot/contracts/team-protocol/machine-resources-v1";
-import { optionalTeamEvent, optionalTeamEventToCurrent } from "@openbot/contracts/team-protocol/optional-events";
+import { mergeMoreAttachments } from "@openbot/contracts/team-protocol/message-attachments-v1";
+import { addNearPayments, TEAM_NEAR_PAYMENT_CAPABILITY } from "@openbot/contracts/team-protocol/near-payment-v1";
+import {
+  eventSkipsMessageExtensions,
+  optionalTeamEvent,
+  optionalTeamEventToCurrent,
+} from "@openbot/contracts/team-protocol/optional-events";
+import {
+  addPromptAnsweringAgents,
+  TEAM_PROMPT_ANSWERED_BY_CAPABILITY,
+} from "@openbot/contracts/team-protocol/prompt-answered-by-v1";
 import {
   addPromptCloseReasons,
   TEAM_PROMPT_CLOSE_REASON_CAPABILITY,
@@ -30,19 +42,27 @@ import {
   addPromptQuestionDetails,
   TEAM_PROMPT_DETAIL_CAPABILITY,
 } from "@openbot/contracts/team-protocol/prompt-detail-v1";
+import { addPromptTeammateMarks } from "@openbot/contracts/team-protocol/prompt-teammate-asked-v1";
 import { supportsQueueWelcome, withQueueEventWelcome } from "@openbot/contracts/team-protocol/queue-welcome-v1";
 import { addReplySteps, TEAM_REPLY_STEPS_CAPABILITY } from "@openbot/contracts/team-protocol/reply-steps-v1";
+import type { ScreenAssistantPreviewEvent } from "@openbot/contracts/team-protocol/screen-assistant-v1";
 import { addSkillSuggestionNames, SKILL_LEARNING_CAPABILITY } from "@openbot/contracts/team-protocol/skill-learning-v1";
+import type { SpokenReplyEvent } from "@openbot/contracts/team-protocol/spoken-reply-v1";
 import {
   decodeSyncServerMessage,
   SYNC_CAPABILITY,
   type SyncClientMessage,
   type SyncServerMessage,
 } from "@openbot/contracts/team-protocol/sync-v1";
+import { addRecipientThreads, TEAMMATE_THREADS_CAPABILITY } from "@openbot/contracts/team-protocol/teammate-threads-v1";
 import {
   addUiBlockAdminActions,
   TEAM_UI_BLOCK_ADMIN_ACTIONS_CAPABILITY,
 } from "@openbot/contracts/team-protocol/ui-block-admin-actions-v1";
+import {
+  addUiBlockArchiveThreads,
+  TEAM_UI_BLOCK_ARCHIVE_THREADS_CAPABILITY,
+} from "@openbot/contracts/team-protocol/ui-block-archive-threads-v1";
 import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@openbot/contracts/team-protocol/v1";
 import {
   encodeTeamProtocolV1CurrentClientEvent,
@@ -56,7 +76,7 @@ import { REMOTE_WAKE_PROBE_TIMEOUT_MS } from "@openbot/team-client/remote-recove
 import { referenceFrom } from "@openbot/user-errors";
 import { Effect, Exit, Result, Scope } from "effect";
 import { RemoteProtocolError, RemoteRequestError } from "./remote-server-errors";
-import { requestJson } from "./remote-server-http";
+import { requestJson, toRemoteFailure } from "./remote-server-http";
 import type { RemoteServerDirectory, StoredRemoteServerView } from "./remote-server-store";
 import { RemoteWorkflowError, remoteDecode } from "./remote-service-effects";
 
@@ -104,7 +124,12 @@ export interface RemoteEventConnectionSink {
 
 export interface RemoteEventAgentState {
   refreshAgentState(serverId: string): Effect.Effect<void, RemoteWorkflowError>;
-  forward(serverId: string, event: AgentEvent, bufferedLive?: boolean): Effect.Effect<void, RemoteWorkflowError>;
+  forwardSync?(serverId: string, event: AgentEvent | AgentTaskConversationChangeEvent, bufferedLive?: boolean): boolean;
+  forward(
+    serverId: string,
+    event: AgentEvent | AgentTaskConversationChangeEvent,
+    bufferedLive?: boolean,
+  ): Effect.Effect<void, RemoteWorkflowError>;
 }
 
 export interface RemoteEventLiveTransport {
@@ -132,6 +157,9 @@ export interface RemoteEventStreamOptions {
   onMachineAlert: (serverId: string, event: MachineAlertEvent) => void;
   onLiveVoice: (serverId: string, event: LiveVoiceEvent) => void;
   onGeminiLive: (serverId: string, event: GeminiLiveVoiceEvent) => void;
+  onLayeredVoice: (serverId: string, event: LayeredVoiceWireEvent) => void;
+  onSpokenReply: (serverId: string, event: SpokenReplyEvent) => void;
+  onScreenInk?: (serverId: string, event: ScreenAssistantPreviewEvent) => void;
   onClientComputerCommand: (serverId: string, event: ClientComputerEvent) => void;
   onOffline: (serverId: string) => void;
   onChanged: () => void;
@@ -159,6 +187,9 @@ export class RemoteEventStream {
   readonly #onMachineAlert: RemoteEventStreamOptions["onMachineAlert"];
   readonly #onLiveVoice: RemoteEventStreamOptions["onLiveVoice"];
   readonly #onGeminiLive: RemoteEventStreamOptions["onGeminiLive"];
+  readonly #onLayeredVoice: RemoteEventStreamOptions["onLayeredVoice"];
+  readonly #onSpokenReply: RemoteEventStreamOptions["onSpokenReply"];
+  readonly #onScreenInk: RemoteEventStreamOptions["onScreenInk"];
   readonly #onClientComputerCommand: RemoteEventStreamOptions["onClientComputerCommand"];
   readonly #onOffline: RemoteEventStreamOptions["onOffline"];
   readonly #onChanged: RemoteEventStreamOptions["onChanged"];
@@ -200,6 +231,9 @@ export class RemoteEventStream {
     this.#onMachineAlert = options.onMachineAlert;
     this.#onLiveVoice = options.onLiveVoice;
     this.#onGeminiLive = options.onGeminiLive;
+    this.#onLayeredVoice = options.onLayeredVoice;
+    this.#onSpokenReply = options.onSpokenReply;
+    this.#onScreenInk = options.onScreenInk;
     this.#onClientComputerCommand = options.onClientComputerCommand;
     this.#onOffline = options.onOffline;
     this.#onChanged = options.onChanged;
@@ -370,12 +404,8 @@ export class RemoteEventStream {
       this.#startingHosts.delete(serverId);
       return;
     }
+    this.#cancelPendingReconnect(serverId);
     this.#startingHosts.add(serverId);
-    this.#offlineHosts.delete(serverId);
-    this.#presenceOfflineHosts.delete(serverId);
-    const reconnectTimer = this.#reconnectTimers.get(serverId);
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    this.#reconnectTimers.delete(serverId);
     this.scheduleReconnect(serverId);
   }
 
@@ -493,18 +523,9 @@ export class RemoteEventStream {
   forget(serverId: string): void {
     this.#controllers.get(serverId)?.abort();
     this.#controllers.delete(serverId);
-    const reconnectTimer = this.#reconnectTimers.get(serverId);
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    this.#reconnectTimers.delete(serverId);
-    this.#reconnectAttempts.delete(serverId);
-    this.#offlineHosts.delete(serverId);
-    this.#presenceOfflineHosts.delete(serverId);
+    this.clearReconnectBackoff(serverId);
     this.#seenOnlineAt.delete(serverId);
     this.#transportConnectedAt.delete(serverId);
-    this.#transportDrops.delete(serverId);
-    this.#liveDrops.delete(serverId);
-    this.#liveDropRetried.delete(serverId);
-    this.#startingHosts.delete(serverId);
     this.#authenticationPaused.delete(serverId);
     this.#sockets.delete(serverId);
     this.#snapshotRequests.delete(serverId);
@@ -644,7 +665,7 @@ export class RemoteEventStream {
         !!this.#appVersion && supportsQueueWelcome(compatibility.negotiatedProtocol, compatibility.capabilities);
       const socket = yield* remoteDecode(() => new WebSocket(eventsUrl, socketProtocols));
       let agentEventsReady = false;
-      const bufferedAgentEvents: AgentEvent[] = [];
+      const bufferedAgentEvents: (AgentEvent | AgentTaskConversationChangeEvent)[] = [];
       const abort = () => socket.close(1000, "Client stopped");
       controller.signal.addEventListener("abort", abort, {
         once: true,
@@ -673,10 +694,12 @@ export class RemoteEventStream {
                     yield* this.#agents.refreshAgentState(serverId);
                     if (this.#sockets.get(serverId) !== socket) return;
                     agentEventsReady = true;
-                    for (const event of bufferedAgentEvents)
-                      yield* Effect.forkIn(this.#agents.forward(serverId, event, true), this.#scope, {
-                        startImmediately: true,
-                      });
+                    for (const event of bufferedAgentEvents) {
+                      if (!this.#agents.forwardSync?.(serverId, event, true))
+                        yield* Effect.forkIn(this.#agents.forward(serverId, event, true), this.#scope, {
+                          startImmediately: true,
+                        });
+                    }
                     bufferedAgentEvents.length = 0;
                   }).pipe(
                     Effect.catch(() => Effect.sync(() => socket.close(1000, "Initial agent state is unavailable"))),
@@ -734,14 +757,24 @@ export class RemoteEventStream {
               return;
             }
             const event = queueWelcome ? withQueueEventWelcome(decoded.event, value) : decoded.event;
-            if (this.#advertises(serverId, SKILL_LEARNING_CAPABILITY)) addSkillSuggestionNames(event, value);
-            if (this.#advertises(serverId, TEAM_PROMPT_DETAIL_CAPABILITY)) addPromptQuestionDetails(event, value);
-            if (this.#advertises(serverId, TEAM_PROMPT_CLOSE_REASON_CAPABILITY)) addPromptCloseReasons(event, value);
-            if (this.#advertises(serverId, TEAM_UI_BLOCK_ADMIN_ACTIONS_CAPABILITY))
-              addUiBlockAdminActions(event, value);
-            if (this.#advertises(serverId, TEAM_REPLY_STEPS_CAPABILITY)) addReplySteps(event, value);
-            addVoiceRecordings(event, value);
-            addAttachmentDimensions(event, value);
+            if (!eventSkipsMessageExtensions(event.type)) {
+              if (this.#advertises(serverId, SKILL_LEARNING_CAPABILITY)) addSkillSuggestionNames(event, value);
+              if (this.#advertises(serverId, TEAM_PROMPT_DETAIL_CAPABILITY)) addPromptQuestionDetails(event, value);
+              if (this.#advertises(serverId, TEAM_PROMPT_CLOSE_REASON_CAPABILITY)) addPromptCloseReasons(event, value);
+              if (this.#advertises(serverId, TEAM_PROMPT_ANSWERED_BY_CAPABILITY))
+                addPromptAnsweringAgents(event, value);
+              if (this.#advertises(serverId, TEAMMATE_THREADS_CAPABILITY)) addRecipientThreads(event, value);
+              if (this.#advertises(serverId, TEAM_UI_BLOCK_ADMIN_ACTIONS_CAPABILITY))
+                addUiBlockAdminActions(event, value);
+              if (this.#advertises(serverId, TEAM_UI_BLOCK_ARCHIVE_THREADS_CAPABILITY))
+                addUiBlockArchiveThreads(event, value);
+              if (this.#advertises(serverId, TEAM_REPLY_STEPS_CAPABILITY)) addReplySteps(event, value);
+              if (this.#advertises(serverId, TEAM_NEAR_PAYMENT_CAPABILITY)) addNearPayments(event, value);
+              addPromptTeammateMarks(event, value);
+              addVoiceRecordings(event, value);
+              mergeMoreAttachments(event, value);
+              addAttachmentDimensions(event, value);
+            }
             if (event.type === "team-identity") {
               this.#onServerIdentity(serverId, { serverName: event.serverName, logoVersion: event.logoVersion });
             } else if (event.type === "team-presence") {
@@ -762,6 +795,12 @@ export class RemoteEventStream {
               this.#onLiveVoice(serverId, event);
             } else if (event.type === "gemini-live-voice") {
               this.#onGeminiLive(serverId, event);
+            } else if (event.type === "layered-voice") {
+              this.#onLayeredVoice(serverId, event);
+            } else if (event.type === "screen-assistant-ink" || event.type === "screen-assistant-reply") {
+              this.#onScreenInk?.(serverId, event);
+            } else if (event.type === "spoken-reply") {
+              this.#onSpokenReply(serverId, event);
             } else if (event.type === "client-browser-command") {
             } else if (event.type === "client-computer-command") {
               this.#onClientComputerCommand(serverId, event);
@@ -772,7 +811,7 @@ export class RemoteEventStream {
                   return;
                 }
                 bufferedAgentEvents.push(event);
-              } else {
+              } else if (!this.#agents.forwardSync?.(serverId, event)) {
                 void Effect.runPromise(
                   Effect.forkIn(this.#agents.forward(serverId, event), this.#scope, { startImmediately: true }),
                 ).catch(() => undefined);
@@ -890,14 +929,7 @@ export class RemoteEventStream {
       yield* requestJson(server.apiUrl, TEAM_API_ROUTES.me, (value) => decodeRecord(value, "team member"), {
         token: this.#servers.token(server),
         ...this.#client.requestProtocol(compatibility),
-      }).pipe(
-        Effect.mapError(
-          (error) =>
-            new RemoteWorkflowError({
-              cause: error instanceof RemoteRequestError || error instanceof RemoteProtocolError ? error : error.cause,
-            }),
-        ),
-      );
+      }).pipe(Effect.mapError(toRemoteFailure));
       return null;
     }).pipe(Effect.catch(({ cause: error }) => Effect.succeed(error instanceof RemoteRequestError ? error : null)));
   });

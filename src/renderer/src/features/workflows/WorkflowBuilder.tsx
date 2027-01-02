@@ -253,7 +253,6 @@ function BuilderModel(props: {
             reasoningEffort={current().reasoningEffort}
             modelOptions={options()}
             agentStatus={props.status}
-            disabled={props.session.working()}
             onReasoningEffortChange={(reasoningEffort) => props.session.setRuntime({ ...current(), reasoningEffort })}
             onChange={(model, provider, _account, reasoningEffort) =>
               props.session.setRuntime({
@@ -273,7 +272,6 @@ function BuilderComposer(props: { session: WorkflowBuilderSessionApi; selected: 
   const { t } = useText();
   const placeholder = () => t("workflow.builder.placeholder");
   const [removed, setRemoved] = createSignal<ReadonlySet<string>>(new Set());
-  const [menuOpen, setMenuOpen] = createSignal(false);
   let picker: HTMLInputElement | undefined;
   createEffect(
     () => props.selected.map((step) => step.id).join(" "),
@@ -321,8 +319,10 @@ function BuilderComposer(props: { session: WorkflowBuilderSessionApi; selected: 
     rows.observe(element);
   };
   const submit = () => {
-    void props.session.send(context());
-    setRemoved(new Set<string>());
+    const left = removed();
+    void props.session.send(context()).then((sent) => {
+      if (sent && removed() === left) setRemoved(new Set<string>());
+    });
   };
   const sendLabel = () => t("workflow.builder.send");
   return (
@@ -363,12 +363,7 @@ function BuilderComposer(props: { session: WorkflowBuilderSessionApi; selected: 
           />
         </div>
         <div class="composer-toolbar">
-          <ComposerAddMenu
-            open={menuOpen()}
-            onOpenChange={setMenuOpen}
-            disabled={false}
-            onAttach={() => picker?.click()}
-          />
+          <ComposerAddMenu disabled={false} onAttach={() => picker?.click()} />
           <div class="composer-primary-actions">
             <ComposerSendControl
               stop={props.session.working()}
@@ -407,12 +402,10 @@ function createFileDrop(session: WorkflowBuilderSessionApi, target: () => HTMLEl
   onSettled(() => {
     const element = target();
     if (!element) return;
-    let depth = 0;
     const enter = (event: DragEvent) => {
       if (!draggedFiles(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      depth += 1;
       setOver(true);
     };
     const move = (event: DragEvent) => {
@@ -424,14 +417,13 @@ function createFileDrop(session: WorkflowBuilderSessionApi, target: () => HTMLEl
     const leave = (event: DragEvent) => {
       if (!draggedFiles(event)) return;
       event.stopPropagation();
-      depth = Math.max(0, depth - 1);
-      if (depth === 0) setOver(false);
+      if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
+      setOver(false);
     };
     const drop = (event: DragEvent) => {
       if (!draggedFiles(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      depth = 0;
       setOver(false);
       const files = [...(event.dataTransfer?.files ?? [])];
       if (files.length > 0) void session.addFiles(files);
@@ -500,6 +492,7 @@ function ChatLog(props: { session: WorkflowBuilderSessionApi }) {
             <For each={props.session.entries()} keyed={(entry) => entry.key}>
               {(entry) => <BuilderEntryView session={props.session} entry={entry()} />}
             </For>
+            <Show when={props.session.failure()}>{(reason) => <p class="wfb-event wfb-failure">{reason()}</p>}</Show>
           </Show>
         </div>
       </div>

@@ -22,15 +22,20 @@ export const messages = defineMessages("followUps", {
   "followUps.waiting": "Replies",
   "followUps.goal": "Next steps",
   "followUps.idea": "Ideas",
-  "followUps.commitmentDetail": "“Your quote is due at 3. Want a draft?”",
-  "followUps.waitingDetail": "“Did Maya approve the budget?”",
+  "followUps.commitmentDetail":
+    "“Your quote is due at 3. Want a draft?” With no date, only the primary agent can message you.",
+  "followUps.waitingDetail":
+    "Save open replies. With no date, only the primary agent or a failed GitHub check can alert you.",
   "followUps.replyApproved": "{person} approved “{subject}”.",
   "followUps.replyReceived": "{person} replied about “{subject}”.",
   "followUps.replyUnconfirmed": "I could not confirm a reply from {person} about “{subject}” by the deadline.",
   "followUps.replyRequest": "Hi {person}, any news on “{subject}”?",
-  "followUps.goalDetail": "“Want a checklist for your launch?”",
+  "followUps.goalDetail": "Save next steps. With no date, only the primary agent can message you.",
   "followUps.ideaDetail": "Save suggestions for later without sending alerts.",
   "followUps.agentChats": "Agent chats",
+  "followUps.channels": "Channels",
+  "followUps.channelsDetail":
+    "Only your messages in the checked channels are a source. If you clear a channel, OpenBot does not use it.",
   "followUps.checkNow": "Check now",
   "followUps.sourceNotice":
     "Your model provider sees parts of your messages and your priorities. Checks can use your plan or credits. OpenBot never sends drafts.",
@@ -82,7 +87,7 @@ export const messages = defineMessages("followUps", {
   "followUps.approvalUnconfirmed": "I could not confirm that {person} approved “{subject}” by the deadline.",
   "followUps.next": "Next check {time}",
   "followUps.watchAgain": "Watch again",
-  "followUps.pending": "Waiting for review · {total}",
+  "followUps.pending": "Messages for your agent to check · {total}",
   "followUps.provider": "The model could not finish the review. OpenBot will try again later.",
   "followUps.capacity": "Waiting for an available agent.",
   "followUps.budget": "The daily review limit is reached. Checks will resume tomorrow.",
@@ -154,6 +159,7 @@ export const messages = defineMessages("followUps", {
   "followUps.reserveUnknown":
     "The provider does not report the remaining allowance. Set the reserve to 0% to allow checks.",
   "followUps.modelPause": "Select the agent and model again to resume checks.",
+  "followUps.selectAgain": "Select again",
   "followUps.reviewFailed": "The model could not finish this check.",
   "followUps.conflict": "Schedule conflict",
   "followUps.conflictTiming": "Your meeting starts at {meeting}. You arrive at {arrival}.",
@@ -171,4 +177,36 @@ export const messages = defineMessages("followUps", {
   "followUps.alerts": "Follow-up alerts",
   "followUps.alertsTab": "Alerts",
   "followUps.frequency": "Suggestion frequency",
+
+  "followUps.anyAgent": "All agents",
+  "followUps.clearItems": "Clear",
+  "followUps.clearOld": "Dismiss old items · {total}",
+  "followUps.clearAll": "Dismiss all items · {total}",
+  "followUps.clearDone": "Mark all as done · {total}",
+  "followUps.clearHint":
+    "Old items passed their deadline more than a day ago, or did not change for a week. Pinned and snoozed items are not old.",
+  "followUps.cleared": "Removed from the list · {total}",
+  "followUps.comingUp": "Coming up",
+  "followUps.attention": "How much to alert me",
+  "followUps.attentionOff": "No alerts",
+  "followUps.attentionLow": "Daily summary",
+  "followUps.attentionHigh": "Early",
+  "followUps.attentionOffDetail": "Follow-ups stay in the list.",
+  "followUps.attentionLowDetail":
+    "One summary when your alert hours start. An urgent item can still come alone. A deadline with no time usually sends no alert.",
+  "followUps.attentionNormalDetail":
+    "Alerts come close to the deadline. A deadline with no time usually sends no alert.",
+  "followUps.attentionHighDetail": "Alerts come sooner, also for items that are due on a day with no time.",
+  "followUps.calendar": "Check calendar meetings",
+  "followUps.calendars": "Calendar",
+  "followUps.calendarDetail":
+    "OpenBot reads the meetings of the next 2 days and never changes them. The model sees their titles, times and guest names.",
+  "followUps.calendarAgent": "Agent for this calendar",
+  "followUps.calendarConnect": "To check meetings, connect Google Calendar or Outlook Calendar in Apps.",
+  "followUps.calendarIssue": "Could not check the calendar. Check the connection in Apps.",
+  "followUps.calendarAccess": "The calendar refused access. Sign in to it again in Apps.",
+  "followUps.addMailbox": "Add a mailbox",
+  "followUps.addCalendar": "Add a calendar",
+  "followUps.makePrimary": "Make primary agent",
+  "followUps.primarySaved": "{agent} is now the primary agent.",
 });

@@ -24,15 +24,20 @@ export const messages = {
   "followUps.waiting": "Risposte",
   "followUps.goal": "Prossimi passi",
   "followUps.idea": "Idee",
-  "followUps.commitmentDetail": "«Devi inviare il preventivo entro le 15. Preparo una bozza?»",
-  "followUps.waitingDetail": "«Maya ha approvato il budget?»",
+  "followUps.commitmentDetail":
+    "«Devi inviare il preventivo entro le 15. Preparo una bozza?» Senza una data, solo l’agente principale può scriverti.",
+  "followUps.waitingDetail":
+    "Salva le risposte in sospeso. Senza una data, possono avvisarti solo l’agente principale o un controllo GitHub non riuscito.",
   "followUps.replyApproved": "{person} ha approvato «{subject}».",
   "followUps.replyReceived": "{person} ha risposto in merito a «{subject}».",
   "followUps.replyUnconfirmed": "Non ho potuto confermare una risposta di {person} su «{subject}» entro la scadenza.",
   "followUps.replyRequest": "Ciao {person}, ci sono novità su «{subject}»?",
-  "followUps.goalDetail": "«Vuoi una lista di cose da fare per il lancio?»",
+  "followUps.goalDetail": "Salva i prossimi passi. Senza una data, solo l’agente principale può scriverti.",
   "followUps.ideaDetail": "Salva i suggerimenti per dopo, senza avvisi.",
   "followUps.agentChats": "Chat con gli agenti",
+  "followUps.channels": "Canali",
+  "followUps.channelsDetail":
+    "Solo i tuoi messaggi nei canali selezionati sono una fonte. Se deselezioni un canale, OpenBot non lo usa.",
   "followUps.checkNow": "Controlla ora",
   "followUps.sourceNotice":
     "Il fornitore del modello vede parti dei tuoi messaggi e le tue priorità. I controlli possono usare il tuo piano o i tuoi crediti. OpenBot non invia mai le bozze.",
@@ -87,7 +92,7 @@ export const messages = {
     "Non ho potuto confermare entro la scadenza che {person} avesse approvato «{subject}».",
   "followUps.next": "Prossima verifica · {time}",
   "followUps.watchAgain": "Segui di nuovo",
-  "followUps.pending": "In attesa di verifica · {total}",
+  "followUps.pending": "Messaggi che l’agente deve controllare · {total}",
   "followUps.provider": "Il modello non ha completato la verifica. OpenBot riproverà più tardi.",
   "followUps.capacity": "In attesa di un agente disponibile.",
   "followUps.budget": "Hai raggiunto il limite giornaliero di verifiche. Le verifiche riprenderanno domani.",
@@ -161,6 +166,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "Il fornitore non indica la quota residua. Imposta la riserva allo 0% per consentire i controlli.",
   "followUps.modelPause": "Seleziona di nuovo l’agente e il modello per riprendere i controlli.",
+  "followUps.selectAgain": "Seleziona di nuovo",
   "followUps.reviewFailed": "Il modello non ha completato il controllo.",
   "followUps.conflict": "Conflitto di orari",
   "followUps.conflictTiming": "Il tuo incontro inizia alle {meeting}. Arrivi alle {arrival}.",
@@ -178,4 +184,37 @@ export const messages = {
   "followUps.alerts": "Avvisi di follow-up",
   "followUps.alertsTab": "Avvisi",
   "followUps.frequency": "Frequenza dei suggerimenti",
+
+  "followUps.anyAgent": "Tutti gli agenti",
+  "followUps.clearItems": "Pulisci",
+  "followUps.clearOld": "Ignora le vecchie · {total}",
+  "followUps.clearAll": "Ignora tutte · {total}",
+  "followUps.clearDone": "Completa tutte · {total}",
+  "followUps.clearHint":
+    "Le attività vecchie sono scadute da più di un giorno o non sono cambiate per una settimana. Le attività fissate e rimandate non sono considerate vecchie.",
+  "followUps.cleared": "Rimosse dall’elenco · {total}",
+  "followUps.comingUp": "In arrivo",
+  "followUps.attention": "Livello degli avvisi",
+  "followUps.attentionOff": "Nessun avviso",
+  "followUps.attentionLow": "Riepilogo giornaliero",
+  "followUps.attentionHigh": "In anticipo",
+  "followUps.attentionOffDetail": "Le attività seguite restano nell’elenco.",
+  "followUps.attentionLowDetail":
+    "Un riepilogo all’inizio del tuo orario degli avvisi. Un’attività urgente può comunque arrivare da sola. Una scadenza senza orario di solito non invia avvisi.",
+  "followUps.attentionNormalDetail":
+    "Gli avvisi arrivano poco prima della scadenza. Una scadenza senza orario di solito non invia avvisi.",
+  "followUps.attentionHighDetail":
+    "Gli avvisi arrivano prima, anche per le attività che scadono in un giorno senza un orario.",
+  "followUps.calendar": "Controlla le riunioni in calendario",
+  "followUps.calendars": "Calendario",
+  "followUps.calendarDetail":
+    "OpenBot legge le riunioni dei prossimi 2 giorni e non le modifica mai. Il modello vede titoli, orari e nomi degli invitati.",
+  "followUps.calendarAgent": "Agente per questo calendario",
+  "followUps.calendarConnect": "Per controllare le riunioni, collega Google Calendar o Outlook Calendar in App.",
+  "followUps.calendarIssue": "Impossibile controllare il calendario. Verifica la connessione in App.",
+  "followUps.calendarAccess": "Il calendario ha negato l’accesso. Accedi di nuovo in App.",
+  "followUps.addMailbox": "Aggiungi casella",
+  "followUps.addCalendar": "Aggiungi calendario",
+  "followUps.makePrimary": "Rendi agente principale",
+  "followUps.primarySaved": "{agent} è ora l’agente principale.",
 } as const satisfies PartialTranslation<typeof source>;

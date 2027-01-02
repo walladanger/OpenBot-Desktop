@@ -10,6 +10,7 @@ export const messages = {
   "files.category.caches": "Sunucu dosyalarının önbelleği",
   "files.category.runtimes": "Sağlayıcı çalışma ortamları",
   "files.category.logs": "Kayıtlar",
+  "files.category.shared": "Paylaşılan klasör",
   "files.group.workspaces": "Ajanların çalışma alanları",
   "files.group.files": "Sohbetlerdeki dosyalar",
   "files.group.chats": "Sohbet kayıtları",
@@ -30,6 +31,10 @@ export const messages = {
   "files.count": {
     one: "{count} adet dosya",
     other: "{count} adet dosya",
+  },
+  "files.countMore": {
+    one: "{count}+ adet dosya",
+    other: "{count}+ adet dosya",
   },
   "files.chatCount": {
     one: "{count} adet sohbet",
@@ -73,6 +78,7 @@ export const messages = {
   "files.library.otherFiles": "Diğer dosyalar",
   "files.library.searchIn": "{name} içinde ara",
   "files.library.empty": "Burada dosya yok",
+  "files.library.leftOut": "Bazı dosyalar gösterilmiyor. Kitaplık en fazla {limit} dosya gösterir.",
   "files.library.recent": "Son",
   "files.library.unsorted": "Klasör dışı",
   "files.library.favorites": "Favoriler",
@@ -111,7 +117,7 @@ export const messages = {
   "files.folder.changeFailed": "Klasörler değiştirilemedi",
   "files.drag.onlyAgent": "Yalnızca {name} içinde taşınabilir",
   "files.drag.mixedAgents": "Birden fazla ajanın dosyaları birlikte taşınamaz",
-  "files.action.reveal": "Finder'da göster",
+  "files.action.reveal": "Klasörde göster",
   "files.action.showInChat": "Sohbette aç",
   "files.action.moreActions": "{name} için diğer işlemler",
   "files.status.missing": "Yok",
@@ -132,6 +138,7 @@ export const messages = {
   "files.storage.allFiles": "Bütün dosyalar",
   "files.storage.allFilesOn": "{host} sunucusundaki bütün dosyalar",
   "files.storage.allFilesDescription": "Bütün ajanların ve sohbetlerin dosyaları",
+  "files.storage.leftOut": "Bazı dosyalar gösterilmiyor. Bu liste en fazla {limit} dosya gösterir.",
   "files.storage.openBotOn": "{host} üzerindeki OpenBot",
   "files.storage.measuring": "Boyut hesaplanıyor…",
   "files.storage.measureAgain": "Yeniden ölç",
@@ -142,6 +149,7 @@ export const messages = {
   "files.storage.emptyTitle": "Henüz bir şey depolanmadı",
   "files.storage.emptyDescription":
     "OpenBot'u kullanmaya başladığınızda ajan çalışma alanları, sohbet dosyaları ve sohbet geçmişi burada görünür.",
+  "files.games": "Uygulamalar",
   "files.storage.agents": "Ajan listesi",
   "files.storage.largestChats": "En çok yer kaplayan sohbetler",
   "files.storage.files": "Dosya listesi",
@@ -184,6 +192,8 @@ export const messages = {
   "files.cleanup.description.caches":
     "Sunucu dosyalarının kopyaları. Dosyaları açtığınızda OpenBot bunları yeniden indirir.",
   "files.cleanup.description.logs": "Tanılama kayıtları. Silinince yeni kayıtlar hemen tutulmaya başlar.",
+  "files.cleanup.gameEngine": "App Studio araçları",
+  "files.cleanup.description.gameEngine": "Bir uygulamanın ihtiyacı olduğunda App Studio araçlarını yeniden indirir.",
   "files.cleanup.description.runtimes":
     "Hiçbir ajanın kullanmadığı eski sağlayıcı CLI sürümleri. OpenBot kullanılan sürümü tutar.",
   "files.cleanup.description.runtimeDownloads":
@@ -192,6 +202,7 @@ export const messages = {
   "files.cleanup.clearCategory": "Temizle: {category}",
   "files.cleanup.confirm.caches": "Sunucu dosyalarının önbelleği silinsin mi?",
   "files.cleanup.confirm.logs": "Kayıtlar silinsin mi?",
+  "files.cleanup.confirm.gameEngine": "App Studio araçları kaldırılsın mı?",
   "files.cleanup.confirm.runtimes": "Eski sağlayıcı CLI sürümleri kaldırılsın mı?",
   "files.cleanup.confirm.runtimeDownloads": "Sağlayıcı CLI indirmeleri kaldırılsın mı?",
   "files.cleanup.confirmDescription": "Bu işlem {size} yer açar. {description}",

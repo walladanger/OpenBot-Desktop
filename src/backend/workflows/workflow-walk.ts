@@ -1,6 +1,7 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
   DEFAULT_PROVIDER_ACCOUNT_ID,
+  isWorkflowConstantInputKind,
   isWorkflowStepKind,
   WORKFLOW_ANSWER_FIELD,
   WORKFLOW_STEP_NAME_FIELD,
@@ -15,11 +16,13 @@ import {
   type WorkflowNode,
   type WorkflowNodeKind,
   type WorkflowStepSource,
+  workflowConstantsStart,
+  workflowEdgesBy,
   workflowLoopEdges,
 } from "@openbot/contracts/ipc";
 import { redactText } from "@openbot/logging";
 import { shortenedParts, shortenedText } from "./shortened-input";
-import { runtimeFields } from "./workflow-graph";
+import { runtimeFields, stepNameOf } from "./workflow-graph";
 import { isOpenStep, type StoredWorkflowStep } from "./workflow-run-store";
 
 export function unsupportedNode(node: WorkflowNode): boolean {
@@ -181,6 +184,7 @@ export function nextActions(
   const loops = workflowLoopEdges(graph.nodes, graph.edges);
   const forward = graph.edges.filter((edge) => !loops.has(edge.id));
   const before = incoming(graph.edges);
+  const forwardBefore = incoming(forward);
   const kinds = new Map(graph.nodes.map((node) => [node.id, node.kind]));
   const reasons = { before, loops, latest };
   const due = new Set<string>();
@@ -207,7 +211,8 @@ export function nextActions(
     if (!current || inputChanges) thisRound.add(nodeId);
     if (ahead.some((edge) => due.has(edge.from) || isWaiting(latest.get(edge.from)))) continue;
     const outside = (before.get(nodeId) ?? []).length > edges.length;
-    const answered = edges.some(fresh);
+    const constantsStart = workflowConstantsStart(ahead, forwardBefore, (id) => latest.get(id));
+    const answered = edges.some((edge) => fresh(edge) && (constantsStart || !isConstantInput(kinds, edge)));
     if (!answered && (ahead.length > 0 || outside)) {
       actions.push({ nodeId, action: "skip" });
       continue;
@@ -216,6 +221,10 @@ export function nextActions(
     actions.push({ nodeId, action: "run", inputs: edgeInputs(join, textEdges(kinds, edges), reasons) });
   }
   return actions;
+}
+
+function isConstantInput(kinds: ReadonlyMap<string, WorkflowNode["kind"]>, edge: WorkflowEdge): boolean {
+  return isWorkflowConstantInputKind(kinds.get(edge.from));
 }
 
 export function soloInputs(
@@ -296,7 +305,51 @@ export function agentFileInputs(
   return [...new Set(files.map((file) => file.attachmentId))];
 }
 
-export interface StepRecord {
+const TEXT_WRITER_KINDS: ReadonlySet<WorkflowNode["kind"]> = new Set<WorkflowNode["kind"]>(["agent", "llm"]);
+
+type BlankTextCause = "other-trigger" | "branch-not-taken" | "nothing-to-say" | "blank";
+
+export function blankTextMeansSilence(
+  graph: WorkflowGraph,
+  node: WorkflowNode,
+  latest: ReadonlyMap<string, StoredWorkflowStep>,
+): boolean {
+  if (fieldText(node, "message").trim()) return true;
+  const kinds = new Map(graph.nodes.map((other) => [other.id, other.kind]));
+  const before = incoming(graph.edges);
+  const known = new Map<string, BlankTextCause>();
+  const causeOf = (nodeId: string, edges: readonly WorkflowEdge[]): BlankTextCause => {
+    const seen = known.get(nodeId);
+    if (seen) return seen;
+    known.set(nodeId, "other-trigger");
+    const causes = new Set(edges.map(edgeCause));
+    const cause =
+      (["nothing-to-say", "blank", "branch-not-taken"] as const).find((candidate) => causes.has(candidate)) ??
+      "other-trigger";
+    known.set(nodeId, cause);
+    return cause;
+  };
+  const edgeCause = (edge: WorkflowEdge): BlankTextCause => {
+    const source = latest.get(edge.from);
+    if (!source) return kinds.get(edge.from) === "trigger" ? "other-trigger" : "branch-not-taken";
+    const inputs = before.get(source.nodeId) ?? [];
+    if (source.status === "skipped")
+      return causeOf(
+        source.nodeId,
+        inputs.filter((input) => !isConstantInput(kinds, input)),
+      );
+    if (source.status !== "done") return "nothing-to-say";
+    if (!edgeActive(edge, source)) return "branch-not-taken";
+    if (TEXT_WRITER_KINDS.has(source.kind)) return "nothing-to-say";
+    const passedOn = PASS_THROUGH_KINDS.has(source.kind) ? causeOf(source.nodeId, textEdges(kinds, inputs)) : "blank";
+    return passedOn === "nothing-to-say" ? passedOn : "blank";
+  };
+  const cause = causeOf(node.id, textEdges(kinds, before.get(node.id) ?? []));
+  return cause === "nothing-to-say" || cause === "branch-not-taken";
+}
+
+interface StepRecord {
+  name: string;
   settings: WorkflowFields;
   sources: WorkflowStepSource[];
 }
@@ -314,7 +367,7 @@ export function stepRecord(
     const attachmentId = edgeFile(nodes.get(edge.from), latest)[0]?.attachmentId ?? null;
     return stepId === null && attachmentId === null ? [] : [{ from: edge.from, type: edge.type, stepId, attachmentId }];
   });
-  return { settings: runtimeFields(node), sources };
+  return { name: stepNameOf(node), settings: runtimeFields(node), sources };
 }
 
 export function usedMediaSettings(
@@ -468,21 +521,11 @@ function graphOrder(
 }
 
 function outgoing(edges: readonly WorkflowEdge[]): Map<string, WorkflowEdge[]> {
-  return edgesBy(edges, "from");
+  return workflowEdgesBy(edges, "from");
 }
 
 function incoming(edges: readonly WorkflowEdge[]): Map<string, WorkflowEdge[]> {
-  return edgesBy(edges, "to");
-}
-
-function edgesBy(edges: readonly WorkflowEdge[], end: "from" | "to"): Map<string, WorkflowEdge[]> {
-  const map = new Map<string, WorkflowEdge[]>();
-  for (const edge of edges) {
-    const list = map.get(edge[end]);
-    if (list) list.push(edge);
-    else map.set(edge[end], [edge]);
-  }
-  return map;
+  return workflowEdgesBy(edges, "to");
 }
 
 function reach(origin: string, next: ReadonlyMap<string, readonly WorkflowEdge[]>): Set<string> {
@@ -592,19 +635,48 @@ export function stepInputText(graph: WorkflowGraph, node: WorkflowNode, inputs: 
 
 const AGENT_INPUT_BLOCK = "\n\n--- input ---\n";
 
-export function agentStepText(workflowTitle: string, task: string, input: string): string {
+export function approvedInputNote(
+  graph: WorkflowGraph,
+  nodeId: string,
+  latest: ReadonlyMap<string, StoredWorkflowStep>,
+): string {
+  const kinds = new Map(graph.nodes.map((node) => [node.id, node.kind]));
+  const before = incoming(graph.edges);
+  const approved = (edge: WorkflowEdge, seen: ReadonlySet<string>): boolean => {
+    const source = latest.get(edge.from);
+    if (!source || !edgeActive(edge, source) || seen.has(edge.from)) return false;
+    const kind = kinds.get(edge.from);
+    if (kind !== "condition") return kind === "approval";
+    const used = source.sources && new Set(source.sources.flatMap((each) => (each.stepId ? [each.from] : [])));
+    const read = textEdges(kinds, before.get(edge.from) ?? []).filter((input) => !used || used.has(input.from));
+    return read.length > 0 && read.every((input) => approved(input, new Set([...seen, edge.from])));
+  };
+  const slots = textEdges(kinds, before.get(nodeId) ?? []);
+  const names = slots.flatMap((edge, index) => (approved(edge, new Set()) ? [`Input ${index + 1}`] : []));
+  if (names.length === 0) return "";
+  const all = names.length === slots.length;
+  const blank = all && slots.every((edge) => !latest.get(edge.from)?.output?.trim());
+  const place = blank ? "right before this step" : `for ${all ? "the text input of this step" : names.join(" and ")}`;
+  return `A person clicked Approve in this workflow ${place}. When the task needs that approval, you have it: do not ask for it again, and do not look for another record of it. It covers only ${blank ? "the start of this step" : "that text"}. It does not cover attached files, other values in the task, or other actions.`;
+}
+
+export function agentStepText(workflowTitle: string, task: string, input: string, approval = ""): string {
   const parts = [`The workflow "${workflowTitle}" gives you one step.`];
   parts.push(task.trim() || "Do this step of the workflow with the input below.");
+  if (approval) parts.push(approval);
   const text = parts.join("\n\n");
   return input ? `${text}${AGENT_INPUT_BLOCK}${input}` : text;
 }
 
-export function agentHandoffText(text: string, files: number): string {
-  if (files === 0) return text;
-  const note =
-    files === 1
-      ? "The attached file comes from a step before this one. Use it as given: keep what it shows, and do not invent a substitute."
-      : `The ${files} attached files come from the steps before this one. Use them together as given: keep what they show, and do not invent a substitute.`;
+export function agentHandoffText(text: string, files: number, missingFiles = ""): string {
+  const fileNote =
+    files === 0
+      ? ""
+      : files === 1
+        ? "The attached file comes from a step before this one. Use it as given: keep what it shows, and do not invent a substitute."
+        : `The ${files} attached files come from the steps before this one. Use them together as given: keep what they show, and do not invent a substitute.`;
+  const note = [fileNote, missingFiles].filter(Boolean).join("\n\n");
+  if (!note) return text;
   const input = text.indexOf(AGENT_INPUT_BLOCK);
   return input < 0 ? `${text}\n\n${note}` : `${text.slice(0, input)}\n\n${note}${text.slice(input)}`;
 }
